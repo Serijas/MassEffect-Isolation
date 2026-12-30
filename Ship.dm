@@ -83,6 +83,21 @@
     icon_state = "plain"
     // What the names of its pictures begin with.
     var/look = ""
+    // The same for the picture of only the pillar, in ShipPillars.dmi.
+    var/over = ""
+    var/tmp/image/over_image
+
+// Lights and their glow never go over a pillar (Serijas), so it is drawn once more above them.
+// These are the steps from a wall to what lies on it: lights are 2, pillars 3, edges 4, holes 5.
+#define PILLAR_STEP 3
+#define HOLE_STEP 5
+#define HighStep(number) ((number) * 0.00001)
+#define LowStep(number) (2.5 + (number) * 0.05)
+
+/proc/PillarOver(atom/thing, look, over)
+    if(!over)
+        return null
+    . = image('ShipPillars.dmi', "[over][copytext(thing.icon_state, length(look) + 1)]")
 
 // Chooses the picture that fits to the neighbors.
 /turf/wall/ship/proc/Join()
@@ -118,11 +133,18 @@
     desc = "Angled pillars carry the hull."
     icon_state = "pillar_front_cc"
     look = "pillar_front"
+    over = "solo"
     // NORTH or SOUTH: nothing goes on there, whatever is beside it.
     var/closed_side = 0
 
 /turf/wall/ship/pillar/Join()
     icon_state = "[look]_[End(NORTH, SOUTH)][End(SOUTH, NORTH)]"
+    if(over_image)
+        overlays -= over_image
+    over_image = PillarOver(src, look, over)
+    over_image.plane = GROUND_PLANE
+    over_image.layer = LowStep(PILLAR_STEP)
+    overlays += over_image
 
 /turf/wall/ship/pillar/proc/End(side, opposite)
     var/turf/wall/ship/pillar/other = get_step(src, side)
@@ -142,6 +164,7 @@
     parent_type = /turf/wall/ship/pillar
     icon_state = "pillar_left_cc"
     look = "pillar_left"
+    over = "over_left"
 /turf/wall/ship/pillar_left/one
 /turf/wall/ship/pillar_left/upper
     icon_state = "pillar_left_cs"
@@ -154,6 +177,7 @@
     parent_type = /turf/wall/ship/pillar
     icon_state = "pillar_right_cc"
     look = "pillar_right"
+    over = "over_right"
 /turf/wall/ship/pillar_right/one
 /turf/wall/ship/pillar_right/upper
     icon_state = "pillar_right_cs"
@@ -263,19 +287,30 @@
             next.shown_above = null
         shown_above += Raised(next, walls_above, 0)
         for(var/obj/ship/thing in next)
-            shown_above += Raised(thing, walls_above, thing.wall_layer * 0.00001)
+            shown_above += Raised(thing, walls_above, HighStep(thing.wall_layer))
+        if(next.over)
+            shown_above += RaisedPillar(next, walls_above)
         next = get_step(next, NORTH)
-    overlays += shown_above
     // Among the people like a door, so shot holes can lie on the upper part. Not above a door that
     // is seen from the side, because its upper half stands in front of this wall.
     var/obj/door/door = DoorOn(get_step(src, SOUTH))
     var/is_among_people = walls_above && !(door && door.is_sideways)
     plane = is_among_people ? PEOPLE_PLANE : GROUND_PLANE
     layer = is_among_people ? DepthLayer(y) - 0.0006 : TURF_LAYER
+    if(over && is_among_people)
+        shown_above += RaisedPillar(src, 0)
+    overlays += shown_above
     for(var/obj/ship/thing in src)
         if(thing.wall_layer)
             thing.plane = plane
-            thing.layer = is_among_people ? layer + thing.wall_layer * 0.00001 : 2.5 + thing.wall_layer * 0.05
+            thing.layer = is_among_people ? layer + HighStep(thing.wall_layer) : LowStep(thing.wall_layer)
+
+/turf/wall/ship/proc/RaisedPillar(turf/wall/ship/wall, tiles)
+    var/image/pillar = PillarOver(wall, wall.look, wall.over)
+    pillar.pixel_y = tiles * world.icon_size
+    pillar.plane = PEOPLE_PLANE
+    pillar.layer = DepthLayer(y) - 0.0006 + HighStep(PILLAR_STEP)
+    return pillar
 
 /turf/wall/ship/proc/Raised(atom/thing, tiles, extra)
     var/mutable_appearance/copy = new(thing)
@@ -286,12 +321,15 @@
 
 /turf/wall/ship/HoleArea()
     return list(0, 0, 63, plane == PEOPLE_PLANE ? 127 : 63)
+
+/turf/wall/ship/HoleLayer()
+    return plane == PEOPLE_PLANE ? layer + HighStep(HOLE_STEP) : LowStep(HOLE_STEP)
 // ==== Things. Each one shows itself again after it was loaded in a Universe.
 
 /obj/ship
     // The name of its picture.
     var/look = ""
-    // For things that hang on a wall: 1 lies below 2. 0 for all others.
+    // For things that hang on a wall, the steps at PILLAR_STEP. 0 for all others.
     var/tmp/wall_layer = 0
 
 /obj/ship/New()
@@ -306,10 +344,10 @@
     return
 
 // Light on the floor or a wall around it. The picture is larger than the tile.
-/obj/ship/proc/AddGlow(state, glow_color, glow_plane, glow_layer, shift = 0)
+/obj/ship/proc/AddGlow(state, glow_color, glow_plane, glow_layer)
     var/image/glow = image('ShipGlow.dmi', state)
     glow.dir = dir
-    glow.pixel_x = shift - 32
+    glow.pixel_x = -32
     glow.pixel_y = -32
     glow.color = glow_color
     glow.plane = glow_plane
@@ -626,6 +664,9 @@
     icon = 'ShipPillars.dmi'
     icon_state = "solo_cc"
     look = "solo"
+    // The part of it that lies over the lights, see PillarOver().
+    var/over = "solo"
+    var/tmp/image/over_image
     density = 1
     cover_value = COVER_WALL
     plane = PEOPLE_PLANE
@@ -672,7 +713,7 @@
     return istype(tile, /turf/wall/ship) || (tile && (locate(/obj/ship/pillar) in tile))
 
 // It lies on the same layers as a wall of this height, see ShowAbove(), so light goes over from
-// one to the other. What hangs on it is just in front of it.
+// one to the other. What hangs on it is in front of it, but lights are behind its pillar.
 /obj/ship/pillar/proc/ShowThings()
     var/turf/lowest = loc
     if(!isturf(lowest))
@@ -682,10 +723,16 @@
     var/is_high = lowest != loc || IsColumn(get_step(src, NORTH))
     plane = is_high ? PEOPLE_PLANE : GROUND_PLANE
     layer = is_high ? DepthLayer(lowest.y) - 0.0006 : 2.45
+    if(over_image)
+        overlays -= over_image
+    over_image = PillarOver(src, look, over)
+    over_image.plane = plane
+    over_image.layer = is_high ? layer + HighStep(PILLAR_STEP) : LowStep(PILLAR_STEP)
+    overlays += over_image
     for(var/obj/ship/thing in loc)
         if(thing.wall_layer)
             thing.plane = plane
-            thing.layer = is_high ? layer + thing.wall_layer * 0.00001 : 2.5 + thing.wall_layer * 0.05
+            thing.layer = is_high ? layer + HighStep(thing.wall_layer) : LowStep(thing.wall_layer)
             if(open_side)
                 thing.FitWallcap(src)
 
@@ -699,9 +746,12 @@
                 return other.look == look ? "s" : "j"
     return "c"
 
+/obj/ship/pillar/HoleLayer()
+    return plane == PEOPLE_PLANE ? layer + HighStep(HOLE_STEP) : LowStep(HOLE_STEP)
+
 // Only where there is something to burn at every height.
 /obj/ship/pillar/HoleArea()
-    return list(19, 0, 44, 63)
+    return list(21, 0, 42, 63)
 
 /obj/ship/pillar/one
 /obj/ship/pillar/upper
@@ -717,6 +767,7 @@
     desc = "The end of a wall, closed off with a pillar."
     icon_state = "cap_left_cc"
     look = "cap_left"
+    over = "over_left"
     open_side = WEST
     // The end of the names of what lies on it.
     var/trim_end = "left"
@@ -725,8 +776,6 @@
     return list(24, 0, 63, 63)
 
 /obj/ship/wallcap/left
-    icon_state = "cap_left_cc"
-    look = "cap_left"
 /obj/ship/wallcap/left/one
 /obj/ship/wallcap/left/upper
     icon_state = "cap_left_cs"
@@ -738,6 +787,7 @@
 /obj/ship/wallcap/right
     icon_state = "cap_right_cc"
     look = "cap_right"
+    over = "over_right"
     open_side = EAST
     trim_end = "right"
 /obj/ship/wallcap/right/one
@@ -753,6 +803,7 @@
 /obj/ship/wallcap/front_left
     icon_state = "cap_front_left_cc"
     look = "cap_front_left"
+    over = "solo"
     open_side = WEST
     trim_end = "front_left"
 /obj/ship/wallcap/front_left/one
@@ -763,11 +814,12 @@
     icon_state = "cap_front_left_sc"
     closed_side = SOUTH
 /obj/ship/wallcap/front_left/HoleArea()
-    return list(19, 0, 63, 63)
+    return list(21, 0, 63, 63)
 
 /obj/ship/wallcap/front_right
     icon_state = "cap_front_right_cc"
     look = "cap_front_right"
+    over = "solo"
     open_side = EAST
     trim_end = "front_right"
 /obj/ship/wallcap/front_right/one
@@ -778,18 +830,20 @@
     icon_state = "cap_front_right_sc"
     closed_side = SOUTH
 /obj/ship/wallcap/front_right/HoleArea()
-    return list(0, 0, 44, 63)
+    return list(0, 0, 42, 63)
 
 // Wallcaps without a pillar. The plain one fits beside every wall.
 /obj/ship/wallcap/plain
     desc = "The end of a wall, closed off with a slim beam."
     icon_state = "cap_plain_left"
     look = "cap_plain_left"
+    over = "over_plain_left"
     is_pillar = 0
 /obj/ship/wallcap/plain/left
 /obj/ship/wallcap/plain/right
     icon_state = "cap_plain_right"
     look = "cap_plain_right"
+    over = "over_plain_right"
     open_side = EAST
     trim_end = "right"
 /obj/ship/wallcap/plain/right/HoleArea()
@@ -804,11 +858,13 @@
     desc = "A window of armored glass at the end of a wall."
     icon_state = "cap_long_left_1"
     look = "cap_long_left"
+    over = "over_long_left"
     is_pillar = 0
 /obj/ship/wallcap/window_long/left
 /obj/ship/wallcap/window_long/right
     icon_state = "cap_long_right_1"
     look = "cap_long_right"
+    over = "over_long_right"
     open_side = EAST
     trim_end = "right"
 /obj/ship/wallcap/window_long/right/HoleArea()
@@ -836,11 +892,13 @@
     desc = "A tall, slim window of armored glass at the end of a wall."
     icon_state = "cap_upright_left_3"
     look = "cap_upright_left"
+    over = "over_upright_left"
     is_pillar = 0
 /obj/ship/wallcap/window_upright/left
 /obj/ship/wallcap/window_upright/right
     icon_state = "cap_upright_right_3"
     look = "cap_upright_right"
+    over = "over_upright_right"
     open_side = EAST
     trim_end = "right"
 /obj/ship/wallcap/window_upright/right/HoleArea()
@@ -974,30 +1032,29 @@
     plane = GROUND_PLANE
     layer = 2.6
     wall_layer = 2
-    // On a wallcap it moves this far towards the wall.
+    // On a wallcap it moves this far towards the wall, so it is not hidden behind the pillar.
     var/tmp/cap_shift = 0
-    var/tmp/glow_look
-    var/tmp/glow_shift = 0
+    // "_left" or "_right" for a glow that stops at the open side of a wallcap.
+    var/tmp/glow_end = ""
 
 /obj/ship/light/wall/FitWallcap(obj/ship/wallcap/cap)
+    if(glow_end)
+        return
+    glow_end = cap.open_side == WEST ? "_left" : "_right"
     pixel_x = cap.open_side == WEST ? cap_shift : -cap_shift
+    Show()
 
 /obj/ship/light/wall/strip
 
 // Only the half that is on the wall.
 /obj/ship/light/wall/strip/FitWallcap(obj/ship/wallcap/cap)
-    var/half = cap.open_side == WEST ? "strip_left" : "strip_right"
-    if(look == half)
-        return
-    icon = 'ShipPillars.dmi'
-    icon_state = half
-    look = half
-    glow_look = "strip"
-    glow_shift = cap.open_side == WEST ? 16 : -16
-    Show()
+    if(!glow_end)
+        icon = 'ShipPillars.dmi'
+        icon_state = cap.open_side == WEST ? "strip_left" : "strip_right"
+    ..()
 
 /obj/ship/light/wall/upright
-    cap_shift = 22
+    cap_shift = 26
     icon_state = "upright"
     look = "upright"
 
@@ -1007,17 +1064,17 @@
     icon_state = "panel"
     look = "panel"
     light_color = "#FFFFFF"
-    cap_shift = 20
+    cap_shift = 29
 
 /obj/ship/light/wall/Show()
     overlays.Cut()
     // Both go wherever the wall draws this light.
-    var/image/light = image(icon, "[look]_light")
+    var/image/light = image(icon, "[icon_state]_light")
     light.color = light_color
     light.plane = FLOAT_PLANE
     light.layer = FLOAT_LAYER
     overlays += light
-    AddGlow("wall_[glow_look || look]", light_color, FLOAT_PLANE, FLOAT_LAYER, glow_shift)
+    AddGlow("wall_[look][glow_end]", light_color, FLOAT_PLANE, FLOAT_LAYER)
     TellWall()
 
 // Built or loaded during the game.
@@ -1038,8 +1095,8 @@
     icon_state = "trim_top"
     mouse_opacity = 0
     plane = GROUND_PLANE
-    layer = 2.55
-    wall_layer = 1
+    layer = 2.7
+    wall_layer = 4
 
 /obj/ship/trim/top
 

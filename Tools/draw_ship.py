@@ -307,19 +307,20 @@ def zigzag(ends, right=False, free=None):
 def pillar(ends, free=None):
     """The same pillar from the front: it bends to both sides."""
     p = Pad(64, 64 + 2 * SPARE)
-    path = pillar_path(ends, 13, 13, 25)
+    # Half of its width: closed end, where another kind goes on, and the middle. Slim (Serijas).
+    path = pillar_path(ends, 11, 13, 18)
     rows = places(path)
     whole = p.solid(rows_mask(p, {y: (32 - x, 31 + x) for y, x in rows.items()}), METAL, 4)
     # The two side faces begin halfway up a slope, so their edges are straight or 45 degrees too.
-    m = rows_mask(p, {y: (32 - min(x, 19), 31 + min(x, 19)) for y, x in rows.items()})
+    m = rows_mask(p, {y: (32 - min(x, 13), 31 + min(x, 13)) for y, x in rows.items()})
     a = np.array(p.im)
     a[whole & ~m & (a[..., :3] == METAL[4]).all(-1)] = METAL[3] + (255,)
     p.im = Image.fromarray(a)
     bends(p, m, path, {-1: 3, 1: 5})
     for y in rows: p.fill((30, y, 31, y), METAL[1]); p.fill((32, y, 32, y), METAL[5])
     for y in bolts(ends, 31):
-        for x in (14, 47): p.fill((x, y, x + 2, y + 2), METAL[1]); p.fill((x, y, x + 1, y), METAL[6])
-    caps(p, ends, 19, 44)
+        for x in (20, 41): p.fill((x, y, x + 2, y + 2), METAL[1]); p.fill((x, y, x + 1, y), METAL[6])
+    caps(p, ends, 21, 42)
     return cut(before_wall(p, free))
 
 def glass(p, x0, y0, x1, y1, stars, seed=0, flat=False):
@@ -366,6 +367,7 @@ def upright(ends, seed):
 # ---- Caps for the ends of a wall that are no pillars. left: the open side is on the left.
 
 CAP = 22        # Where the wall ends, as far as the bracket of the pillars.
+BEHIND = 28     # Lights end here, behind the pillar at every height.
 
 def wall_end(p, left, at=CAP):
     """Takes away what is on the open side and closes the wall with a dark line."""
@@ -407,15 +409,27 @@ def upright_cap(left, ends, seed):
 
 def caps_of_walls():
     size, f = (64, 64), 'ShipPillars.dmi'
+    def over(name, picture, x0, y0, x1, y1):
+        """The part of a wallcap that lies over the lights: all but the plates."""
+        q = Pad(64, 64); q.im = picture.im.copy()
+        add(f, name, q.only(q.mask('box', (x0, y0, x1, y1))), size)
     for left in (True, False):
         side = 'left' if left else 'right'
+        flip = lambda x0, x1: (x0, x1) if left else (63 - x1, 63 - x0)
+        x0, x1 = flip(CAP, CAP + 10); over('over_plain_' + side, plain_cap(left), x0, 0, x1, 63)
+        for closed in (0, 1):
+            x0, x1 = flip(CAP, 57 if closed else 63)
+            over('over_long_%s_%d' % (side, closed), long_cap(left, closed, 60 + closed + 2 * left), x0, 15, x1, 49)
+        for ends in range(4):
+            x0, x1 = flip(CAP, 46)
+            over('over_upright_%s_%d' % (side, ends), upright_cap(left, ends, 70 + ends + 4 * left), x0, 8 if ends & 1 else 0, x1, 55 if ends & 2 else 63)
         add(f, 'cap_plain_' + side, plain_cap(left), size)
         for closed in (0, 1): add(f, 'cap_long_%s_%d' % (side, closed), long_cap(left, closed, 60 + closed + 2 * left), size)
         for ends in range(4): add(f, 'cap_upright_%s_%d' % (side, ends), upright_cap(left, ends, 70 + ends + 4 * left), size)
         # What lies on a wall ends with it. The bracket of a pillar from the front is further out.
         for kind in ('top', 'base'):
             add(f, 'trim_%s_%s' % (kind, side), wall_end(trim(kind), left), size)
-            add(f, 'trim_%s_front_%s' % (kind, side), wall_end(trim(kind), left, 16), size)
+            add(f, 'trim_%s_front_%s' % (kind, side), wall_end(trim(kind), left, 18), size)
 
 def vents():
     p = back()
@@ -478,6 +492,9 @@ def walls():
         add(g, 'solo_' + ends, pillar(ends, 'both'), size)
         add(g, 'cap_left_' + ends, zigzag(ends, False, 'left'), size)
         add(g, 'cap_right_' + ends, zigzag(ends, True, 'right'), size)
+        # Only the pillar, to lay over the lights beside it.
+        add(g, 'over_left_' + ends, zigzag(ends, False, 'both'), size)
+        add(g, 'over_right_' + ends, zigzag(ends, True, 'both'), size)
         add(g, 'cap_front_left_' + ends, pillar(ends, 'left'), size)
         add(g, 'cap_front_right_' + ends, pillar(ends, 'right'), size)
     add(f, 'plain', cut(back()), size)
@@ -1017,7 +1034,7 @@ def lights():
             q = tile(b)
             q.fill((0, 0, 32, 63) if left else (31, 0, 63, 63), (0, 0, 0, 0))
             q.lay(rail(left))
-            add('ShipPillars.dmi', 'strip_' + side, wall_end(q, left), size)
+            add('ShipPillars.dmi', 'strip_' + side, wall_end(q, left, BEHIND), size)
             add('ShipPillars.dmi', 'strip_%s_light' % side, a, size)
         b, l = Pad(), Pad()
         y0, y1 = (81, 111) if low else (22, 104)
@@ -1091,6 +1108,12 @@ def glows():
         a, b = (15, 47) if low else (36, 104)
         d = np.hypot(np.maximum(0, abs(x - 32) - 24), np.maximum(0, np.maximum(a - h, h - b)))
         add(f, 'wall_panel' + end, picture(fall(d, 26) * inside * .13), size)
+    # On a wallcap, moved like the light itself in Ship.dm, and nothing on its open side.
+    for name, moved, light_at in (('strip', 0, 0), ('upright', 0, 26), ('panel', 0, 29)):
+        a = FILES[f][1]['wall_' + name][0][0][0].copy()
+        a = np.roll(a, moved, 1); a[:, :moved] = 0
+        a[:, :32 + BEHIND - light_at] = 0
+        add(f, 'wall_%s_left' % name, a, size); add(f, 'wall_%s_right' % name, a[:, ::-1], size)
     add(f, 'holo', picture(fall(np.hypot((x - 32) / 60, (h - 26) / 44), 1) * .26), size)
 
 # ====

@@ -30,6 +30,10 @@ var/global/list/all_shot_holes = list()
 /atom/proc/HoleArea()
     return list(0, 0, 63, 63)
 
+// Where they are drawn, for whatever has more than one layer.
+/atom/proc/HoleLayer()
+    return layer + 0.00003
+
 // There is nothing to burn.
 /turf/wall/void/HoleArea()
     return null
@@ -199,7 +203,7 @@ var/global/list/all_shot_holes = list()
     hole.icon_state = "[thing == tile && !tile.density ? "floor_" : ""][is_pellet ? "pellet" : "hole"][rand(1, 3)]"
     // Right above the thing, but still below the light of a door and people in front of it.
     hole.plane = thing.plane
-    hole.layer = thing.layer + 0.00003
+    hole.layer = thing.HoleLayer()
     hole.pixel_x = place_x - (tile.x - 0.5) * world.icon_size
     hole.pixel_y = place_y - (tile.y - 0.5) * world.icon_size
     // Sometimes the other way round, for more variety. Their light always comes from above.

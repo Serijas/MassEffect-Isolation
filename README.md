@@ -12,6 +12,11 @@ Pull requests are welcome. Fork the repository, make your changes on a branch an
 
 ## Changes
 
+### 0.06a (30 December 2026)
+
+- Lights on ship walls and their glow stay behind all pillars and wallcaps
+- The front pillar is slimmer, in walls, standing alone and as a wallcap
+
 ### 0.06 (30 December 2026)
 
 - Radial menu on Shift: a ring with places for weapons and sidearms, and room for abilities later. Holding or pressing Shift can be chosen in the settings
