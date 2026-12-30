@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en" class="hud"><head><meta charset="utf-8"><title>Status bar</title>
+<style>
+__THEME_CSS__
+__HOLO_CSS__
+:root{--status_bg:__STATUS_BG__}
+html,body{height:100%;margin:0;overflow:hidden}
+/* Light rises from below, like in the other panels beside the game. */
+body{display:flex;align-items:center;gap:10px;padding:2px 12px 0;white-space:nowrap;user-select:none;color:var(--standard);background:linear-gradient(0deg,var(--glow),var(--haze) 45%,transparent) var(--status_bg);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--accent) 70%,transparent),inset 0 1px 0 var(--glow);font:400 min(var(--menu_size),12px)/1 var(--font),Arial,sans-serif}
+/* The bright part of the edge, and the open A as a mark. */
+body::before{content:"";position:fixed;left:0;top:0;width:34%;height:1px;background:linear-gradient(90deg,var(--bold),transparent)}
+#mark{flex:none;width:9px;height:9px;background:var(--hot);clip-path:polygon(50% 0,100% 100%,50% 66%,0 100%);opacity:.45;transition:opacity .2s}
+.named #mark{opacity:1}
+#status{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.5;text-shadow:0 0 8px var(--glow)}
+@keyframes arrive{from{opacity:.2;text-shadow:0 0 10px var(--hot)}}
+#status.new{animation:arrive .25s ease-out}
+.calm #status.new{animation:none}
+#scale{flex:none;width:84px;height:7px;opacity:.6;background:repeating-linear-gradient(90deg,var(--accent) 0 1px,transparent 1px 6px),repeating-linear-gradient(90deg,var(--hot) 0 1px,transparent 1px 24px)}
+#clock{flex:none;color:var(--bold);letter-spacing:.06em;text-shadow:0 0 8px var(--glow);font-variant-numeric:tabular-nums}
+.blank #mark,.blank #status,.blank #scale,.blank #clock{visibility:hidden}
+@container (max-width:520px){#scale{display:none}}
+</style></head>
+<body><i id="mark"></i><div id="status"></div><i id="scale"></i><div id="clock"></div>
+<div id="holo_lines"></div>
+<script>
+__THEME_JS__
+function setCalm(isCalm){document.documentElement.classList.toggle('calm',isCalm);}
+var setColors=setTheme;
+setTheme=function(json){setColors(json);setCalm(JSON.parse(json).holo_moves==='0');};
+setCalm('__HOLO_MOVES__'==='0');
+// The name of whatever the mouse is over. Interface.dmf sends it (on-status).
+function setStatus(text){
+  var line=document.getElementById('status');
+  text=text||'';
+  if(line.textContent===text) return;
+  line.textContent=text;
+  document.body.classList.toggle('named',!!text);
+  line.classList.remove('new');
+  // Starts the short glow again for every new name.
+  line.offsetWidth;
+  line.classList.add('new');
+}
+function setClock(text){document.getElementById('clock').textContent=text;}
+// Switched off in the Interface Style window: only the empty bar stays.
+function setBlank(value){document.body.classList.toggle('blank',value==='1');}
+ready('status');
+</script></body></html>

@@ -1,0 +1,76 @@
+// DM Environment file for ME5.dme.
+// All manual changes should be made outside the BEGIN_ and END_ blocks.
+// New source code should be placed in .dm files: choose File/New --> Code File.
+
+// BEGIN_INTERNALS
+// END_INTERNALS
+
+// BEGIN_FILE_DIR
+#define FILE_DIR .
+// END_FILE_DIR
+
+// BEGIN_PREFERENCES
+// END_PREFERENCES
+
+// BEGIN_INCLUDE
+#include "Admin.dm"
+#include "AimHold.dm"
+#include "Alignment.dm"
+#include "Armor.dm"
+#include "Blood.dm"
+#include "Bodies.dm"
+#include "BodyHeight.dm"
+#include "BodyParts.dm"
+#include "BodyWidth.dm"
+#include "Camera.dm"
+#include "Character.dm"
+#include "CharacterSlots.dm"
+#include "CharacterTexts.dm"
+#include "Chat.dm"
+#include "ChatWindow.dm"
+#include "Combat.dm"
+#include "CombatHud.dm"
+#include "Competency.dm"
+#include "Cover.dm"
+#include "Divider.dm"
+#include "Doors.dm"
+#include "Eyes.dm"
+#include "Facing.dm"
+#include "Gear.dm"
+#include "Gestures.dm"
+#include "Hairstyles.dm"
+#include "Health.dm"
+#include "HeldGun.dm"
+#include "InterfaceSettings.dm"
+#include "Inventory.dm"
+#include "Loadout.dm"
+#include "Login.dm"
+#include "Mobs.dm"
+#include "Objects.dm"
+#include "Outfits.dm"
+#include "PersistentWorld.dm"
+#include "Pickup.dm"
+#include "Pointer.dm"
+#include "PointerSway.dm"
+#include "Radial.dm"
+#include "Round.dm"
+#include "ShieldEffects.dm"
+#include "Ship.dm"
+#include "ShotHoles.dm"
+#include "SkillTrees.dm"
+#include "SkinTone.dm"
+#include "Special.dm"
+#include "Stance.dm"
+#include "TargetMark.dm"
+#include "Turfs.dm"
+#include "Vision.dm"
+#include "Weapons.dm"
+#include "WindowFrame.dm"
+#include "World.dm"
+#include "WorldNames.dm"
+#include "WorldSave.dm"
+#include "WorldShare.dm"
+#include "Worn.dm"
+#include "Interface.dmf"
+#include "TestMap.dmm"
+// END_INCLUDE

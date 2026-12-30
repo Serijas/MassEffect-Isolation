@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" class="deck"><head><meta charset="utf-8"><title>Admin</title>
+<style>
+__THEME_CSS__
+__HOLO_CSS__
+body{font-size:13px}
+h1{font-size:18px;margin:0 0 14px}
+h2{font-size:14px;margin:18px 0 8px;font-weight:500}
+b{color:var(--bold)}
+small{font-size:11px}
+.title{flex:1;line-height:1.5;overflow-wrap:anywhere}
+.log{padding:6px 0;border-bottom:1px solid var(--haze);overflow-wrap:anywhere}
+main footer{margin-top:16px;display:flex;gap:8px}
+button{font:inherit;padding:7px 11px}
+@media (max-width:800px){.deck body{grid-template-columns:minmax(0,1fr)}.deck aside{display:none}}
+</style></head>
+<body><canvas id="holo_back"></canvas>
+<main><h1>__TITLE__</h1>
+__CONTENT__
+</main>
+<aside aria-hidden="true"><canvas id="holo_side"></canvas></aside>
+<div id="holo_lines"></div>
+<script>
+__POINTER_JS__
+__HOLO_JS__
+document.querySelectorAll('.card').forEach(function(card){card.classList.add('holo');});
+startHolo();
+</script></body></html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" class="hud" data-rest="1"><head><meta charset="utf-8"><title>Chat</title>
+<style>
+__THEME_CSS__
+__HOLO_CSS__
+html,body{height:100%}
+body{margin:0;padding:6px 8px 8px;overflow:hidden;color:var(--standard);font-family:var(--font),Arial,sans-serif;font-size:var(--chat_size)}
+#pane{height:100%;padding:12px 8px 14px 14px}
+#log{height:100%;overflow-y:scroll;overflow-x:hidden;padding-right:8px;line-height:1.4;overflow-wrap:anywhere}
+/* A new line lights up for a moment. */
+@keyframes arrive{from{opacity:.2;text-shadow:0 0 10px var(--hot)}}
+#log>div{animation:arrive .5s ease-out}
+.calm #log>div{animation:none}
+b,strong{color:var(--bold);font-weight:700}
+i,em{color:var(--italic);font-weight:500}
+a{color:var(--italic)}
+.whisper{font-size:.86em;font-style:italic;opacity:.85}
+.shout{font-size:1.2em;font-weight:700}
+.announcement{margin:6px 0;padding:8px 10px;background:linear-gradient(90deg,var(--haze),transparent);border-left:2px solid var(--hot);box-shadow:inset 0 0 14px var(--haze)}
+.ooc,.ooc b,.ooc i{color:var(--ooc)}
+</style></head>
+<body><canvas id="holo_back"></canvas>
+<div id="pane" class="holo" data-glass="chat_bg"><div id="log"></div></div>
+<div id="holo_lines"></div>
+<div class="divider" data-divider="side"></div><div class="divider level" data-divider="level"></div>
+<script>
+__THEME_JS__
+__DIVIDER_JS__
+__HOLO_JS__
+var log=document.getElementById('log');
+function addLine(html){
+  var atEnd=log.scrollHeight-log.scrollTop-log.clientHeight<30;
+  var line=document.createElement('div');
+  line.innerHTML=html;
+  log.appendChild(line);
+  while(log.childNodes.length>1000) log.removeChild(log.firstChild);
+  if(atEnd) log.scrollTop=log.scrollHeight;
+}
+window.addEventListener('resize',function(){log.scrollTop=log.scrollHeight;});
+startHolo();
+ready('chat');
+</script></body></html>

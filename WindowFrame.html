@@ -1,0 +1,134 @@
+<style>
+/* The title bar and the edge of every window, added by OpenWindow() in WindowFrame.dm. */
+.framed body{padding-top:32px}
+#frame_bar{position:fixed;left:0;right:0;top:0;height:32px;z-index:70;display:flex;align-items:center;padding:0 5px 0 13px;user-select:none;touch-action:none;color:var(--hot);font:500 13px var(--font),Arial,sans-serif;letter-spacing:.12em;text-shadow:0 0 8px var(--glow);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 46%,var(--shell)),color-mix(in srgb,var(--accent) 15%,var(--shell)) 55%,color-mix(in srgb,var(--accent) 27%,var(--shell)));border-bottom:1px solid var(--accent);box-shadow:inset 0 1px 0 var(--hot),0 2px 14px var(--haze)}
+#frame_bar::before{content:"";flex:none;width:9px;height:9px;margin-right:11px;border:1.5px solid var(--hot);transform:rotate(45deg);box-shadow:0 0 8px var(--accent),inset 0 0 4px var(--accent)}
+#frame_title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* Fine marks between the title and the buttons. */
+#frame_marks{flex:1;min-width:10px;height:8px;margin:0 14px;opacity:.4;background:repeating-linear-gradient(90deg,var(--accent) 0 1px,transparent 1px 7px);mask-image:linear-gradient(90deg,transparent,#000)}
+#frame_bar i{flex:none;display:block;width:34px;height:22px;margin-left:4px;border:1px solid color-mix(in srgb,var(--accent) 65%,transparent);border-radius:2px;background:color-mix(in srgb,var(--accent) 16%,transparent);cursor:var(--pointer_over,pointer);transition:background .18s,box-shadow .18s}
+#frame_bar i[hidden]{display:none}
+#frame_bar i:hover{background:color-mix(in srgb,var(--accent) 60%,transparent);box-shadow:0 0 12px var(--glow)}
+#frame_bar svg{display:block;width:100%;height:100%;fill:none;stroke:var(--bold);stroke-width:1.4;pointer-events:none}
+#frame_edge{position:fixed;inset:0;z-index:69;pointer-events:none;border:1px solid var(--accent);box-shadow:inset 0 0 12px var(--haze)}
+.frame_grip{position:fixed;z-index:71;touch-action:none}
+</style>
+<div id="frame_edge"></div>
+<div id="frame_bar"><span id="frame_title">__WINDOW_TITLE__</span><span id="frame_marks"></span>
+<i id="frame_roll" title="Roll up"><svg viewBox="0 0 34 22"><path d="M12 14h10"/></svg></i>
+<i id="frame_grow" title="Maximize"><svg viewBox="0 0 34 22"><path d="M12.5 6.5h9v9h-9z"/></svg></i>
+<i id="frame_close" title="Close"><svg viewBox="0 0 34 22"><path d="M12.5 6.5l9 9m0-9l-9 9"/></svg></i></div>
+<script>
+// Windows would draw its own white title bar, so the game's windows have none and
+// this page moves and resizes its window itself. Places are pixels of the screen.
+(function(){
+  var id='__WINDOW_ID__',canResize='__CAN_RESIZE__'==='1',isNew='__IS_NEW__'==='1',BAR=32,SMALLEST=[380,180];
+  var bar=document.getElementById('frame_bar'),off=[0,0],before=null,rolled=null,held=null,next=null;
+  document.documentElement.classList.add('framed');
+  function pixels(value){return Math.round(value*devicePixelRatio);}
+  function place(){return [pixels(screenLeft)+off[0],pixels(screenTop)+off[1],pixels(innerWidth),pixels(innerHeight)];}
+  // Some pages load again after a click. The window stays rolled up or maximized then.
+  window.addEventListener('pagehide',function(){
+    sessionStorage.setItem('frame',JSON.stringify({rolled:rolled,before:before&&before.area?before:null}));
+  });
+  var kept=JSON.parse(sessionStorage.getItem('frame')||'{}');
+  if(kept.rolled&&innerHeight<=BAR+1){
+    rolled=kept.rolled;window.isRolledUp=true;document.body.style.height=rolled/devicePixelRatio+'px';
+  }
+  if(kept.before&&innerWidth>=screen.availWidth-1&&(rolled||innerHeight>=screen.availHeight-1)) before=kept.before;
+  // At most one change for each picture, always the newest one.
+  function send(area,isMove){
+    // A new size that still waits must not get lost.
+    if(next&&!next[4]) isMove=false;
+    if(!next) requestAnimationFrame(function(){
+      location.href='byond://winset?id='+id+'&pos='+next[0]+','+next[1]+(next[4]?'':'&size='+next[2]+'x'+next[3]);
+      next=null;
+    });
+    next=area.map(Math.round).concat(isMove);
+  }
+  // BYOND may count from another corner than the page.
+  window.framePlace=function(answer){
+    var pos=answer.pos;
+    if(typeof pos==='string') pos={x:+pos.split(',')[0],y:+pos.split(',')[1]};
+    if(pos&&!held&&isFinite(pos.x)&&isFinite(pos.y)) off=[pos.x-pixels(screenLeft),pos.y-pixels(screenTop)];
+  };
+  // BYOND opens a window again around its old middle, so the bar could be outside the screen.
+  function show(){
+    var area=place(),left=pixels(screen.availLeft||0),top=pixels(screen.availTop||0);
+    var x=Math.max(left,Math.min(area[0],left+pixels(screen.availWidth)-area[2])),y=Math.max(top,Math.min(area[1],top+pixels(screen.availHeight)-area[3]));
+    location.href='byond://winset?id='+id+'&pos='+x+','+y+'&alpha=__WINDOW_ALPHA__';
+  }
+  window.addEventListener('load',function(){
+    if(isNew&&!window.showsItself) setTimeout(show,40);
+    setTimeout(function(){location.href='byond://winget?callback=framePlace&id='+id+'&property=pos';},700);
+  });
+  function hold(grip,event,work,done){
+    if(event.button) return;
+    event.preventDefault();
+    held={x:event.screenX,y:event.screenY,area:place()};
+    grip.setPointerCapture(event.pointerId);
+    grip.onpointermove=function(event){
+      if(held) work(pixels(event.screenX-held.x),pixels(event.screenY-held.y),held.area.slice());
+    };
+    grip.onpointerup=grip.onpointercancel=function(){held=null;grip.onpointermove=null;if(done) done();};
+  }
+  bar.onpointerdown=function(event){
+    if(event.target.closest('i')) return;
+    hold(bar,event,function(x,y,area){
+      if(!before||before.isLeft){send([area[0]+x,area[1]+y,area[2],area[3]],true);return;}
+      if(Math.abs(x)+Math.abs(y)<6) return;
+      // Dragging a maximized window gives it its old size back, below the mouse.
+      var old=before.area,part=(pixels(held.x)-area[0])/area[2];
+      before=null;
+      held.area=[pixels(held.x)-old[2]*part,area[1],old[2],old[3]];
+      send([held.area[0]+x,held.area[1]+y,old[2],old[3]]);
+      // The new size arrives before the next movement.
+      before={isLeft:true};
+    },function(){if(before&&before.isLeft) before=null;});
+  };
+  function grow(){
+    if(!canResize) return;
+    if(rolled){roll();return;}
+    if(before){send(before.area);before=null;return;}
+    before={area:place()};
+    send([pixels(screen.availLeft||0),pixels(screen.availTop||0),pixels(screen.availWidth),pixels(screen.availHeight)]);
+  }
+  // Rolled up, only the title bar stays. The page keeps its size behind it.
+  function roll(){
+    var area=place();
+    if(rolled){
+      area[3]=rolled;rolled=null;
+    }
+    else{
+      rolled=area[3];document.body.style.height=innerHeight+'px';area[3]=pixels(BAR);
+    }
+    window.isRolledUp=!!rolled;
+    grips.forEach(function(grip){grip.hidden=!!rolled;});
+    send(area);
+  }
+  window.addEventListener('resize',function(){if(!rolled) document.body.style.height='';});
+  bar.ondblclick=function(event){if(!event.target.closest('i')) grow();};
+  document.getElementById('frame_roll').onclick=roll;
+  document.getElementById('frame_grow').onclick=grow;
+  document.getElementById('frame_grow').hidden=!canResize;
+  document.getElementById('frame_close').onclick=function(){location.href='byond://?src=__CLIENT_REF__;__WINDOW_CLOSE__';};
+  // Edges and corners: left, top, right and bottom side that follows the mouse.
+  var grips=(!canResize?[]:[[0,0,1,0],[0,0,0,1],[1,0,0,0],[0,1,0,0],[1,0,0,1],[0,0,1,1],[1,1,0,0],[0,1,1,0]]).map(function(sides){
+    var grip=document.createElement('div'),corner=sides[0]+sides[1]+sides[2]+sides[3]===2,css=grip.style;
+    grip.className='frame_grip';grip.hidden=!!rolled;
+    css.left=sides[2]?'auto':0;css.right=sides[0]?'auto':0;css.top=sides[3]?'auto':0;css.bottom=sides[1]?'auto':0;
+    if(corner||sides[0]||sides[2]) css.width=corner?'11px':'5px';
+    if(corner||sides[1]||sides[3]) css.height=corner?'11px':'5px';
+    css.cursor=corner?(sides[0]===sides[1]?'nwse-resize':'nesw-resize'):sides[0]||sides[2]?'var(--pointer_wide,ew-resize)':'var(--pointer_tall,ns-resize)';
+    grip.onpointerdown=function(event){
+      before=null;
+      hold(grip,event,function(x,y,area){
+        var wide=Math.max(pixels(SMALLEST[0]),area[2]+(sides[2]?x:sides[0]?-x:0)),high=Math.max(pixels(SMALLEST[1]),area[3]+(sides[3]?y:sides[1]?-y:0));
+        send([sides[0]?area[0]+area[2]-wide:area[0],sides[1]?area[1]+area[3]-high:area[1],wide,high]);
+      });
+    };
+    document.body.appendChild(grip);
+    return grip;
+  });
+})();
+</script>

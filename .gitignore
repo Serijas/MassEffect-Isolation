@@ -1,0 +1,26 @@
+# BYOND build output and local editor state
+*.dmb
+*.rsc
+*.rsc.lk
+*.dyn.rsc
+*.int
+*.lk
+
+# Server data and admin keys
+/data/
+/config/
+
+# Map Preview, built from Tools/MapPreview with build.ps1
+/Map Preview.exe
+
+# Local backups
+/Backups/
+
+# Commercial music, not ours to redistribute.
+# Round.dm needs metheme.ogg and meuniverse.ogg in this folder to compile.
+/meuniverse.ogg
+/metheme.ogg
+/spectreinduction.ogg
+
+# Private working notes
+/HANDOVER.md

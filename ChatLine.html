@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" class="hud"><head><meta charset="utf-8"><title>Chat line</title>
+<style>
+__THEME_CSS__
+__HOLO_CSS__
+html,body{height:100%;margin:0;overflow:hidden}
+body{display:flex;gap:6px;padding:2px 3px;color:var(--standard);background:linear-gradient(0deg,var(--glow),var(--haze) 60%,transparent);font-family:var(--font),Arial,sans-serif;font-size:min(var(--menu_size),14px)}
+#line{flex:1;min-width:0;height:100%;padding:0 12px;caret-color:var(--bold);background:color-mix(in srgb,var(--input_bg) 60%,transparent);font-family:inherit;font-size:min(var(--chat_size),15px)}
+#line::selection{background:var(--accent);color:var(--bold)}
+button{height:100%;padding:0 16px;font:inherit}
+</style></head>
+<body><input id="line" type="text" maxlength="1024" autocomplete="off" spellcheck="false">
+<button type="button" id="talk">Chat</button><button type="button" id="host">Host...</button>
+<div id="holo_lines"></div>
+<script>
+// This page needs the keyboard, so Theme.js must not hand it to the map.
+var keepsKeyboard=true;
+__THEME_JS__
+var line=document.getElementById('line');
+function tell(action,text){
+  location.href='byond://?src=__CLIENT_REF__;chat_action='+action+';line='+encodeURIComponent(text||'');
+}
+function openLine(prefix){
+  if(prefix) line.value=prefix;
+  line.focus();
+  line.setSelectionRange(line.value.length,line.value.length);
+}
+line.addEventListener('mousedown',function(){tell('open');});
+line.addEventListener('keydown',function(event){
+  if(event.isComposing) return;
+  if(event.key==='Enter'){
+    event.preventDefault();
+    var text=line.value;
+    line.value='';line.blur();
+    tell('send',text);
+  }
+  else if(event.key==='Escape'){
+    event.preventDefault();
+    line.value='';line.blur();
+    tell('cancel');
+  }
+});
+document.getElementById('talk').onclick=function(){openLine('');tell('open');};
+// The keyboard goes back to the game before the window for hosting opens.
+document.getElementById('host').onclick=function(){
+  this.blur();focusMap();
+  setTimeout(function(){location.href='byond://winset?command=.host';},150);
+};
+ready('line');
+</script></body></html>

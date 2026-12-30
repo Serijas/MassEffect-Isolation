@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" class="deck"><head><meta charset="utf-8"><title>Question</title>
+<style>
+__THEME_CSS__
+__HOLO_CSS__
+/* A question of the game, opened by the Ask procs in WindowFrame.dm. */
+.deck body{grid-template-columns:minmax(0,1fr);font-size:clamp(12px,var(--menu_size),20px)}
+.deck main{padding:18px 22px 4px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+p{margin:0 0 14px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-line}
+#message,#field{flex:none}
+#field{width:100%;padding:9px 11px;font:inherit}
+textarea{height:150px;resize:none;color:var(--bold);background:color-mix(in srgb,var(--shell) 55%,transparent);border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-bottom-color:var(--hot);box-shadow:inset 0 0 14px var(--haze);cursor:var(--pointer_text,text)}
+textarea:focus{outline:none;border-color:var(--hot)}
+#choices{flex:1;min-height:0;overflow-y:auto;padding:2px 8px 2px 2px;margin-top:2px}
+#field+#choices{margin-top:10px}
+#choices button{display:block;width:100%;margin-bottom:6px;text-align:left;overflow-wrap:anywhere}
+#choices button[hidden]{display:none}
+button{font:inherit;padding:8px 16px}
+footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 22px 18px}
+</style></head>
+<body><canvas id="holo_back"></canvas>
+<main><p id="message"></p></main>
+<footer id="buttons"></footer>
+<div id="holo_lines"></div>
+<script>
+__POINTER_JS__
+__HOLO_JS__
+var question=__QUESTION__,isSent=false,pieces=[];
+var main=document.querySelector('main'),footer=document.getElementById('buttons'),field=null,list=null;
+document.getElementById('message').textContent=question.message;
+
+// The answer travels in pieces, because one link cannot hold a long text.
+// The server asks for each next one.
+function answer(value){
+  if(isSent) return;
+  isSent=true;
+  var json=JSON.stringify(value).replace(/[\u007f-\uffff]/g,function(c){return '\\u'+('000'+c.charCodeAt(0).toString(16)).slice(-4);});
+  pieces=json.match(/[^]{1,400}/g);
+  sendPiece('1');
+}
+function sendPiece(number){
+  location.href='byond://?src=__CLIENT_REF__;question='+question.id+';number='+number+';total='+pieces.length+';data='+encodeURIComponent(pieces[number-1]);
+}
+// If a piece got lost, the buttons work again.
+setInterval(function(){isSent=false;},3000);
+function cancel(){answer(question.kind==='buttons'?question.choices.length:null);}
+function addButton(place,text,isMain,action){
+  var button=document.createElement('button');
+  button.type='button';button.textContent=text;button.className=isMain?'main':'';button.onclick=action;
+  place.appendChild(button);
+  return button;
+}
+if(question.kind==='buttons'){
+  question.choices.forEach(function(text,i){addButton(footer,text,!i,function(){answer(i+1);});});
+}
+else if(question.kind==='choice'){
+  // Long lists can be searched.
+  if(question.choices.length>10){
+    field=document.createElement('input');field.type='text';field.placeholder='Search';
+    field.oninput=function(){
+      var wanted=field.value.toLowerCase();
+      [].forEach.call(list.children,function(button){button.hidden=button.textContent.toLowerCase().indexOf(wanted)<0;});
+    };
+    main.appendChild(field);
+  }
+  list=document.createElement('div');list.id='choices';main.appendChild(list);
+  question.choices.forEach(function(text,i){addButton(list,text,text===question.normal,function(){answer(i+1);});});
+  addButton(footer,'Cancel',false,cancel);
+}
+else{
+  field=document.createElement(question.kind==='message'?'textarea':'input');
+  if(question.kind!=='message') field.type=question.kind==='number'?'number':'text';
+  field.value=question.normal===null?'':question.normal;
+  main.appendChild(field);
+  addButton(footer,'OK',true,function(){
+    if(question.kind==='number'&&field.value==='') return;
+    answer(field.value);
+  });
+  addButton(footer,'Cancel',false,cancel);
+}
+if(field) field.id='field';
+document.addEventListener('keydown',function(event){
+  if(event.isComposing) return;
+  if(event.key==='Escape') cancel();
+  else if(event.key==='Enter'&&field&&event.target===field&&(question.kind!=='message'||event.ctrlKey)){
+    event.preventDefault();
+    if(question.kind!=='choice') footer.firstChild.click();
+    else{
+      var found=[].filter.call(list.children,function(button){return !button.hidden;});
+      if(found.length===1) found[0].click();
+    }
+  }
+});
+// As high as its content, in the middle of the screen, and only then to be seen.
+window.showsItself=true;
+function fit(){
+  var bar=document.documentElement.classList.contains('framed')?32:0,high=bar+footer.offsetHeight+24;
+  [].forEach.call(main.children,function(part){high+=part===list?Math.min(part.scrollHeight,380):part.offsetHeight;});
+  high=Math.min(high+(list?14:26),screen.availHeight-40);
+  var left=(screen.availLeft||0)+(screen.availWidth-innerWidth)/2,top=(screen.availTop||0)+(screen.availHeight-high)/2.4;
+  function pixels(value){return Math.round(value*devicePixelRatio);}
+  location.href='byond://winset?id='+question.id+'&size='+pixels(innerWidth)+'x'+pixels(high)+'&pos='+pixels(left)+','+pixels(top)+'&alpha=255&focus=true';
+  (field||footer.firstChild).focus();
+  if(field&&field.select) field.select();
+}
+document.fonts.ready.then(function(){setTimeout(fit,60);});
+startHolo();
+</script></body></html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" class="deck" data-rest="always"><head><meta charset="utf-8"><title>Search</title>
+<style>
+__THEME_CSS__
+__HOLO_CSS__
+/* What can be picked up on a tile, sent by Pickup.dm whenever it changes. A click on a
+   name picks it up. */
+.deck body{grid-template-columns:minmax(0,1fr);font-size:clamp(12px,var(--menu_size),20px);user-select:none;-webkit-user-select:none}
+.deck main{padding:14px 16px}
+#things button{display:block;width:100%;margin-bottom:6px;padding:8px 14px;font:inherit;text-align:left;overflow-wrap:anywhere}
+#empty{margin:6px 2px;color:var(--italic)}
+/* It stays open in a fight, so nothing moves. */
+#holo_lines::after{display:none}
+</style></head>
+<body><canvas id="holo_back"></canvas>
+<main><div id="things"></div><p id="empty" hidden>There is nothing here to pick up.</p></main>
+<div id="holo_lines"></div>
+<script>
+__POINTER_JS__
+__HOLO_JS__
+var isLive=false;
+function send(link){location.href='byond://?src=__CLIENT_REF__;search='+link;}
+function setThings(json){
+  var list=document.getElementById('things'),things=JSON.parse(json);
+  isLive=true;
+  list.textContent='';
+  things.forEach(function(thing){
+    var button=document.createElement('button');
+    button.type='button';button.textContent=thing.name;
+    button.onclick=function(){send('take;item='+encodeURIComponent(thing.id));};
+    list.appendChild(button);
+  });
+  document.getElementById('empty').hidden=things.length>0;
+}
+// Not together with the links of the title bar, which would cancel it. Again if it got lost.
+var asking=setInterval(function(){if(isLive) clearInterval(asking);else send('ready');},250);
+// The keyboard belongs to the game.
+function focusMap(){location.href='byond://winset?command=.focus-game';}
+document.addEventListener('keydown',function(event){event.preventDefault();focusMap();});
+document.querySelector('main').addEventListener('mouseup',function(event){if(!event.target.closest('button')) focusMap();});
+startHolo();
+</script></body></html>

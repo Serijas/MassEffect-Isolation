@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="en" class="deck"><head><meta charset="utf-8"><title>Body</title>
+<style>
+__THEME_CSS__
+__HOLO_CSS__
+/* The second window of the character creator, beside
+   CharacterWindow.html: a projector on the floor that shows the body as a
+   hologram. The light is drawn by this page itself, see "The projection" below.
+   Three tabs: Character with the body, Outfitter with clothes, and Loadout with armor
+   and weapons for the next round, see Loadout.dm. */
+html{background:color-mix(in srgb,var(--shell) 45%,#000)}
+body{height:100vh;margin:0;overflow:hidden;color:var(--standard);font-family:var(--font),Arial,sans-serif;font-size:clamp(10px,var(--menu_size),18px);user-select:none}
+#light_back,#light_front{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#light_back{z-index:-1}
+/* The projection has its own movements in place of the sweep. */
+#holo_lines::after{display:none}
+#light_front{z-index:3}
+h2{margin:0;font-size:.9em;font-weight:500}
+button{font:inherit;padding:8px 12px}
+button:disabled{opacity:.5;pointer-events:none}
+.locked #sexes,.locked #side,.locked .shelf button{opacity:.55;pointer-events:none}
+/* The body stands above the projector. 8 screen pixels for each drawn one. */
+#figure{position:absolute;left:18px;top:32px;width:320px;height:590px;touch-action:none;cursor:var(--pointer_wide,ew-resize)}
+#figure.held{cursor:var(--pointer_wide_held,ew-resize)}
+#body{position:absolute;left:32px;bottom:4px;width:256px;height:536px;filter:drop-shadow(0 0 5px var(--glow)) drop-shadow(0 0 16px var(--haze));mask-image:repeating-linear-gradient(0deg,#000 0 3px,rgba(0,0,0,.74) 3px 4px)}
+#body canvas{position:absolute;left:0;bottom:0;width:256px;image-rendering:pixelated;pointer-events:none}
+#body.turning{animation:turn .26s linear}
+#body.forming{animation:form .75s ease-out}
+@keyframes turn{0%{transform:none}50%{transform:scaleX(.06);filter:brightness(1.7) drop-shadow(0 0 14px var(--accent))}100%{transform:none}}
+@keyframes form{0%{clip-path:inset(100% -40px 0 -40px);filter:brightness(2.4) drop-shadow(0 0 20px var(--accent))}100%{clip-path:inset(-40px -40px 0 -40px)}}
+.calm #body{animation:none}
+.row{position:absolute;left:38px;width:280px;display:flex;gap:8px;z-index:4}
+.row button{flex:1}
+#turns{top:706px;justify-content:space-between}
+#turns button{flex:none;width:56px}
+#sexes{top:752px}
+/* Height, width, and below them skin, plates and so on, each with a slider for the brightness and one for the
+   hue. They float beside the body. */
+#side,.shelf{position:absolute;left:366px;right:10px;top:78px;bottom:20px;overflow-y:auto;padding:0 4px 0 14px;z-index:4}
+#side section{position:relative;margin-bottom:22px;padding:8px 0 12px 14px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 17%,transparent),transparent 85%)}
+#side section::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;border:solid var(--hot);border-width:1px 0 1px 2px;filter:drop-shadow(0 0 5px var(--accent))}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:28px}
+.head h2{margin:0 auto 0 0}
+.head button{padding:4px 7px;font-size:.88em}
+.head .pattern{min-width:3.4em;padding:4px 5px}
+#parts label{display:block;margin-top:9px}
+#parts label span{display:block;margin-bottom:5px;font-size:.9em}
+#parts input{display:block;width:100%;height:16px;margin:0;appearance:none;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:2px;box-shadow:0 0 9px var(--haze);cursor:var(--pointer_over,pointer)}
+#parts input::-webkit-slider-thumb{appearance:none;width:8px;height:24px;background:var(--bold);border:1px solid var(--shell);box-shadow:0 0 10px var(--accent)}
+#parts input:disabled{opacity:.3}
+#parts input:focus-visible{outline:1px solid var(--hot);outline-offset:3px}
+/* Hair and eyes: a reel that shows one name at a time, and its color beside it. */
+.style[hidden]{display:none}
+.style_row{display:flex;gap:6px;height:42px;margin:10px 6px 0 0}
+.reel{flex:1;min-width:0;height:42px;overflow:hidden;touch-action:none;outline:none}
+.reel:focus-visible{outline:1px solid var(--hot);outline-offset:2px}
+.reel div{transition:transform .16s ease-out}
+.calm .reel div{transition:none}
+.reel button{display:block;width:100%;height:42px;padding:2px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.style_steps{display:flex;flex-direction:column;gap:4px;width:26px}
+.style_steps button{flex:1;padding:0;font-size:.7em;line-height:1}
+.style_color{flex:none;width:46px;height:42px;padding:3px}
+.style_color:disabled{opacity:.35}
+/* What only this race has: a label and a reel for each, or two halves of a switch. */
+#special[hidden]{display:none}
+.special_label{display:flex;justify-content:space-between;margin:10px 6px -4px 0}
+.special_switch{display:flex;gap:6px;margin:10px 6px 0 0}
+.special_switch button{flex:1;height:34px;padding:2px 6px}
+/* The tabs, and what can be chosen in the Outfitter and the Loadout. */
+#side[hidden],.shelf[hidden],#bag[hidden],#full[hidden],#body canvas[hidden]{display:none}
+#tabs{position:absolute;left:366px;right:14px;top:32px;display:flex;gap:6px;z-index:4;padding-left:14px}
+#tabs button{flex:1;padding:8px 2px}
+.shelf{bottom:128px}
+.shelf h2{margin:0 0 8px}
+.shelf h2~h2{margin-top:20px}
+.shelf .wide{margin:0 0 14px;font-size:.88em;line-height:1.45}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.cards button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:112px;padding:7px 4px;font-size:.86em;line-height:1.15}
+.picture{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.picture img,.squares img{image-rendering:pixelated;display:block;filter:drop-shadow(0 0 4px var(--haze))}
+.goods{margin-bottom:7px;padding:8px 8px 8px 9px;border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);border-radius:2px;background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.goods.mine{border-color:var(--hot);box-shadow:inset 0 0 12px var(--haze)}
+.goods header{display:flex;align-items:center;gap:9px;height:44px;margin-bottom:6px}
+.goods header .picture{flex:none;width:112px;height:44px}
+.goods header b{display:block;color:var(--bold);font-weight:500}
+.goods header small{display:block;margin-top:3px;font-size:.82em;opacity:.8}
+.goods p{display:flex;align-items:center;gap:7px;margin:4px 0 0;font-size:.88em}
+.goods p span{flex:1;white-space:nowrap}.goods p span b{color:var(--bold);font-weight:500}
+.goods p>b{width:1.4em;text-align:center;color:var(--bold)}
+.goods p button{width:28px;height:24px;padding:0;line-height:1}
+.purse{display:flex;gap:8px;margin-bottom:14px;font-size:.84em}
+.purse div{flex:1;padding:7px 9px;border:1px solid var(--haze);border-radius:2px;background:color-mix(in srgb,var(--shell) 45%,transparent)}
+.purse b{display:block;margin-top:2px;font-size:1.4em;color:var(--bold)}
+/* What lies where in the inventory at the start. */
+#bag{position:absolute;left:380px;right:14px;bottom:20px;height:98px;z-index:4;display:flex;gap:16px;align-items:flex-start}
+#bag h2{margin:0 0 8px;font-size:.84em;white-space:nowrap}
+.squares{position:relative;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--accent) 60%,transparent) 0 1px,transparent 1px 31px),repeating-linear-gradient(0deg,color-mix(in srgb,var(--accent) 60%,transparent) 0 1px,transparent 1px 31px),color-mix(in srgb,var(--shell) 62%,transparent)}
+.squares div{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,transparent),color-mix(in srgb,var(--accent) 18%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hot) 50%,transparent)}
+#full{position:absolute;inset:0;z-index:9;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--shell) 55%,transparent)}
+#full div{width:360px;padding:22px 24px;text-align:center;line-height:1.5;border:1px solid var(--hot);border-radius:2px;background:color-mix(in srgb,var(--panel) 94%,#000);box-shadow:0 0 26px var(--glow)}
+#full h2{margin-bottom:10px;font-size:1.05em}#full button{margin-top:16px;min-width:110px}
+/* Height and width are a tug of war each: the knot in the rope is pulled to one of its segments. */
+.rope{position:relative;display:flex;gap:4px;height:22px;margin:16px 6px 0 0;touch-action:none;cursor:var(--pointer_over,pointer)}
+.rope i{flex:1;border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);background:color-mix(in srgb,var(--accent) 10%,transparent);transition:background .15s,box-shadow .15s}
+.rope i.pulled{background:color-mix(in srgb,var(--accent) 60%,transparent);border-color:var(--hot);box-shadow:0 0 9px var(--haze)}
+/* The middle, where the rope hangs without a pull. */
+.rope i.middle::before{content:"";position:absolute;left:50%;top:-9px;height:5px;width:2px;margin-left:-1px;background:var(--hot)}
+.knot{position:absolute;top:-5px;height:32px;box-sizing:border-box;background:repeating-linear-gradient(90deg,transparent 0 4px,color-mix(in srgb,var(--shell) 70%,transparent) 4px 6px) center/14px 14px no-repeat,var(--bold);border:1px solid var(--shell);border-radius:2px;box-shadow:0 0 12px var(--accent);transition:left .16s ease-out;cursor:var(--pointer_wide,ew-resize)}
+.rope.held,.rope.held .knot{cursor:var(--pointer_wide_held,ew-resize)}
+.rope.held .knot{transition:none;box-shadow:0 0 20px var(--accent)}
+.calm .knot{transition:none}
+.knot:focus-visible{outline:1px solid var(--hot);outline-offset:3px}
+.ends{display:flex;justify-content:space-between;margin:9px 6px 0 0;font-size:.9em}
+/* Everything is placed for 720 x 820 pixels and grows with the window. */
+#stage{position:absolute;left:0;top:32px;width:720px;height:820px;transform-origin:0 0}
+</style></head>
+<body>
+<div id="stage">
+<canvas id="light_back"></canvas>
+<div id="figure"><div id="body"></div></div>
+<canvas id="light_front"></canvas>
+<div class="row" id="turns"><button type="button" id="left" title="Turn">&#9664;</button><button type="button" id="right" title="Turn">&#9654;</button></div>
+<div class="row" id="sexes"></div>
+<div id="tabs"><button type="button" data-page="side">Character</button><button type="button" data-page="outfitter">Outfitter</button><button type="button" data-page="loadout">Loadout</button></div>
+<div id="outfitter" class="shelf" hidden></div>
+<div id="loadout" class="shelf" hidden></div>
+<div id="bag" hidden></div>
+<div id="side">
+<section id="hair" class="style"><div class="head"><h2>HAIR</h2><span class="count"></span></div></section>
+<section id="eyes" class="style"><div class="head"><h2>EYES</h2><span class="count"></span></div></section>
+<section id="special"><div class="head"><h2>SPECIAL</h2></div><div></div></section>
+<section id="height"><div class="head"><h2>HEIGHT</h2><button type="button" class="normal" title="The height it was drawn in">Standard</button></div>
+<div class="rope"><div class="knot" tabindex="0" role="slider" aria-label="Height"></div></div>
+<div class="ends"><span>Shorter</span><span>Taller</span></div></section>
+<section id="width"><div class="head"><h2>WIDTH</h2><button type="button" class="normal" title="The width it was drawn in">Standard</button></div>
+<div class="rope"><div class="knot" tabindex="0" role="slider" aria-label="Width"></div></div>
+<div class="ends"><span>Thinner</span><span>Thicker</span></div></section>
+<div id="parts"></div>
+</div>
+<div id="full" hidden><div><h2>INVENTORY FULL</h2>Your inventory is full. Remove a selection to add something new.<br><button type="button">OK</button></div></div>
+</div>
+<svg id="filters" width="0" height="0" style="position:absolute"></svg>
+<div id="holo_lines"></div>
+<script>
+window.keepsKeyboard=true;
+__THEME_JS__
+__HOLO_JS__
+function $(id){return document.getElementById(id);}
+var race=null,sex=null,looks={},side=0,isLocked=false;
+// Steps from the drawn height. One step is some rows of the picture, see BodyHeight.dm.
+var height=0,heightPixels=0;
+// -1 thinner, 1 thicker, see BodyWidth.dm.
+var width=0;
+
+// The server sends the body when this page opens and whenever the race changes.
+function setBody(json){
+  var data=JSON.parse(json);
+  race=data.race;sex=data.sex;
+  // An empty list arrives as [].
+  looks=Object.assign({},data.looks);
+  height=data.height;heightPixels=data.height_pixels;width=data.width;
+  ropes.height.build(data.height_steps);
+  ropes.width.build(data.width_steps);
+  firstColors=data.first_colors;
+  setLocked(data.is_locked?'1':'0');
+  showBody();
+  showWardrobe();
+  // The first body is read into existence by the entrance.
+  if(entrance.isDone) animate('forming'); else showRead();
+  saved=sent=state();
+}
+function showBody(){
+  $('sexes').textContent='';
+  ['Male','Female'].forEach(function(name){
+    var button=document.createElement('button');
+    button.type='button';button.textContent=name;
+    button.disabled=race.sexes.indexOf(name)<0;
+    if(name===sex) button.className='active';
+    button.onclick=function(){sex=name;showBody();if(entrance.isDone) animate('forming');save();showWardrobe();};
+    $('sexes').appendChild(button);
+  });
+  buildSpecials();
+  buildParts();
+}
+function turn(steps){
+  if(!race) return;
+  side=(side+steps)%4;
+  animate('turning');
+  // The picture changes while the body is seen from its edge.
+  setTimeout(function(){race.parts[sex].forEach(showPart);showClothes();},holo.calm?0:130);
+}
+function animate(name){
+  $('body').className='';
+  void $('body').offsetWidth;
+  $('body').className=name;
+}
+$('left').onclick=function(){turn(1);};
+$('right').onclick=function(){turn(3);};
+// The body also turns when it is dragged to the side.
+var heldAt=null;
+$('figure').onpointerdown=function(event){heldAt=event.clientX;this.setPointerCapture(event.pointerId);this.className='held';};
+$('figure').onpointermove=function(event){
+  if(heldAt===null||Math.abs(event.clientX-heldAt)<55) return;
+  turn(event.clientX>heldAt?3:1);
+  heldAt=event.clientX;
+};
+$('figure').onpointerup=$('figure').onpointercancel=function(){heldAt=null;this.className='';};
+// The player is ready: nothing changes any more, but the body still turns.
+function setLocked(value){
+  isLocked=value==='1';
+  document.body.className=isLocked?'locked':'';
+  if(isLocked&&document.activeElement) document.activeElement.blur();
+}
+
+// Skin, plates and so on. The rules and the color tables are in SkinTone.dm. A look
+// is "shade,tint/pattern", without shade and tint for a part as it was drawn.
+function numbers(color){return [1,3,5].map(function(i){return parseInt(color.substr(i,2),16);});}
+function brightness(c){return c[0]*.299+c[1]*.587+c[2]*.114;}
+function mix(a,b,amount){return a.map(function(v,i){return Math.round(v+(b[i]-v)*amount);});}
+function shadeOf(shades,number){
+  var at=number/100*(shades.length-1),column=Math.min(Math.floor(at),shades.length-2);
+  return mix(numbers(shades[column]),numbers(shades[column+1]),at-column);
+}
+function toneColor(table,shade,tint){
+  var at=tint/100*(table.length-1),row=Math.min(Math.floor(at),Math.max(table.length-2,0));
+  return mix(shadeOf(table[row],shade),shadeOf(table[Math.min(row+1,table.length-1)],shade),at-row);
+}
+function toneMatrix(drawn,tone){
+  var strongest=Math.max(tone[0],tone[1],tone[2],1);
+  var outline=tone.map(function(v){return v*(.09+.5*v/strongest);});
+  var darker=drawn.dark/Math.max(drawn.base,1)*brightness(tone)/Math.max(brightness(outline),1);
+  var slopes=tone.map(function(v,i){return (v-outline[i]*darker)/(drawn.base-drawn.dark);});
+  var overflow=Math.max.apply(null,[0].concat(tone.map(function(v,i){return v+slopes[i]*(drawn.light-drawn.base)-255;})));
+  return tone.map(function(v,i){
+    return [.299*slopes[i],.587*slopes[i],.114*slopes[i],0,(v-overflow*v/strongest-slopes[i]*drawn.base)/255].join(' ');
+  }).join(' ')+' 0 0 0 1 0';
+}
+// Where the sliders stand for a body as drawn: at the most similar color.
+function nearestTone(table,color){
+  var wanted=numbers(color),best=null,least=Infinity;
+  for(var shade=0;shade<=100;shade+=5) for(var tint=0;tint<=100;tint+=5){
+    var c=toneColor(table,shade,tint),off=0;
+    c.forEach(function(v,i){off+=(v-wanted[i])*(v-wanted[i]);});
+    if(off<least){least=off;best=[shade,tint];}
+  }
+  return best;
+}
+function strip(steps,colorAt){
+  var colors=[];
+  for(var i=0;i<=steps;i++) colors.push('rgb('+colorAt(i/steps*100).join(',')+')');
+  return 'linear-gradient(90deg,'+colors.join(',')+')';
+}
+function readLook(part){
+  var found=/^(?:(\d+),(\d+))?(?:\/(\d+))?$/.exec(looks[part.name]||'')||[];
+  var pattern=part.optional?Number(found[3]||0):1;
+  return {place:found[1]?[Number(found[1]),Number(found[2])]:null,pattern:pattern<=part.patterns.length?pattern:0};
+}
+function setLook(part,place,pattern){
+  looks[part.name]=(place?place.join(','):'')+(part.optional&&pattern?'/'+pattern:'');
+  showPart(part);
+}
+// One group of sliders and one picture for each part of this body.
+function buildParts(){
+  $('parts').textContent='';$('body').textContent='';
+  var parts=race.parts[sex];
+  $('filters').innerHTML=parts.map(function(part,i){
+    return '<filter id="tone'+i+'" color-interpolation-filters="sRGB"><feColorMatrix/></filter>';
+  }).concat(styles.map(function(style){
+    return '<filter id="tone_'+style.kind+'" color-interpolation-filters="sRGB"><feColorMatrix/></filter>';
+  })).join('');
+  parts.forEach(function(part,i){
+    var group=document.createElement('section'),image=document.createElement('canvas');
+    group.innerHTML='<div class="head"><h2></h2><button type="button" class="pattern" title="Next one"></button><button type="button" title="The color it was drawn in">Standard</button></div><label><span>Brightness</span><input type="range"></label><label><span>Hue</span><input type="range"></label>';
+    group.querySelector('h2').textContent=part.name.toUpperCase();
+    part.index=i;part.image=image;
+    part.buttons=group.querySelectorAll('button');part.inputs=group.querySelectorAll('input');
+    part.buttons[0].hidden=!part.optional;
+    part.buttons[0].onclick=function(){
+      var look=readLook(part);
+      setLook(part,look.place,(look.pattern+1)%(part.patterns.length+1));
+      save();
+    };
+    part.buttons[1].onclick=function(){setLook(part,null,readLook(part).pattern);save();};
+    part.inputs.forEach(function(input){
+      input.oninput=function(){setLook(part,[part.inputs[0].value,part.inputs[1].value],readLook(part).pattern);};
+      input.onchange=save;
+    });
+    $('parts').appendChild(group);$('body').appendChild(image);
+    showPart(part);
+  });
+  // Above everything that belongs to the body.
+  // Special and the eyes lie below everything. The hair lies over outfit and armor, but below face and head.
+  belowClothes().concat(clothes.slice(0,2),hair.canvas,clothes.slice(2)).forEach(function(canvas){$('body').appendChild(canvas);});
+  styles.forEach(function(style){style.build();});
+  showClothes();
+}
+function showPart(part){
+  var look=readLook(part),pattern=part.patterns[look.pattern-1],filter='';
+  part.image.hidden=!pattern;
+  part.buttons[0].textContent=look.pattern||'None';
+  part.buttons[1].disabled=part.inputs[0].disabled=part.inputs[1].disabled=!pattern;
+  part.buttons[1].className=look.place?'':'active';
+  var drawn=(pattern||part.patterns[0]).drawn,place=look.place||nearestTone(part.table,drawn.color);
+  if(pattern){
+    drawBody(part.image,pattern.sides[side]);
+    if(look.place){
+      filter='url(#tone'+part.index+')';
+      $('tone'+part.index).firstChild.setAttribute('values',toneMatrix(drawn,toneColor(part.table,place[0],place[1])));
+    }
+  }
+  part.image.style.filter=filter;
+  part.inputs[0].value=place[0];part.inputs[1].value=place[1];
+  part.inputs[0].style.background=strip(8,function(shade){return toneColor(part.table,shade,place[1]);});
+  part.inputs[1].style.background=strip((part.table.length-1)*2,function(tint){return toneColor(part.table,place[0],tint);});
+}
+
+// ---- Hair, eyes and Special. looks.hair, looks.eyes and so on are "picture#RRGGBB", see Worn.dm.
+// Each has a reel, two arrows, a color and a picture on the body, and works on its own.
+var firstColors={},stylesAskedAt=0,pickerIsOpen=false;
+function Style(kind,box,name){
+  var row=make('div',box,'','style_row'),reel=make('div',row,'','reel'),strip=make('div',reel,''),arrows=make('div',row,'','style_steps');
+  var steps=[make('button',arrows,'\u25b2'),make('button',arrows,'\u25bc')],color=make('input',row,'','style_color'),self=this,turnedAt=0;
+  reel.tabIndex=0;reel.title='Scroll for more';
+  steps[0].title='Previous';steps[1].title='Next';
+  color.type='color';color.title=name+' color';
+  var canvas=this.canvas=document.createElement('canvas');
+  this.kind=kind;
+  canvas.hidden=true;canvas.isStyle=true;
+  function all(){return race.styles[kind][sex];}
+  // Without a choice it is the first one of the list.
+  this.read=function(){
+    var found=/^(\w*)(#[0-9A-Fa-f]{6})$/.exec(looks[kind]||'')||['',null,firstColors[kind]],at=0;
+    all().forEach(function(one,i){if(one.id===found[1]) at=i;});
+    return {at:at,one:all()[at],color:found[2]};
+  };
+  this.set=function(at,newColor){
+    var now=self.read();
+    looks[kind]=(at===null?now.one:all()[at]).id+(newColor||now.color);
+    self.show();
+  };
+  this.build=function(){
+    box.hidden=!all().length;
+    strip.textContent='';
+    all().forEach(function(one){make('button',strip,one.name).tabIndex=-1;});
+    self.show();
+  };
+  this.turn=function(by){
+    if(isLocked) return;
+    var now=self.read().at,at=Math.max(0,Math.min(now+by,all().length-1));
+    if(at!==now){self.set(at);save();}
+  };
+  this.show=function(){
+    if(!race||!all().length){canvas.hidden=true;return;}
+    // Only hair hides under a hat.
+    var now=self.read(),count=all().length,hidden=kind==='hair'?hairHidden():'';
+    strip.style.transform='translateY('+-42*now.at+'px)';
+    box.querySelector('.count').textContent=now.at+1+' / '+count;
+    steps[0].disabled=!now.at;
+    steps[1].disabled=now.at===count-1;
+    color.value=now.color.toLowerCase();
+    color.disabled=!now.one.id;
+    canvas.hidden=!now.one.sides||hidden==='all';
+    if(canvas.hidden) return;
+    canvas.cut=hidden?race.hat_rows[sex]:0;
+    $('tone_'+kind).firstChild.setAttribute('values',toneMatrix(now.one.drawn,styleTone(kind,now.color)));
+    canvas.style.filter='url(#tone_'+kind+')';
+    drawBody(canvas,now.one.sides[side]);
+    // The other sides, and the neighbours on the reel, so nothing is missing for a moment.
+    [now.one,all()[now.at+1],all()[now.at-1]].forEach(function(one){
+      if(one&&one.sides) one.sides.forEach(function(file){if(!pictures[file]) fetchPicture(file,0);});
+    });
+  };
+  reel.addEventListener('wheel',function(event){
+    event.preventDefault();
+    // One name for each notch, also for a touchpad that reports many small ones.
+    if(!event.deltaY||Date.now()-turnedAt<70) return;
+    turnedAt=Date.now();
+    self.turn(event.deltaY>0?1:-1);
+  },{passive:false});
+  reel.onkeydown=function(event){
+    var by={ArrowDown:1,ArrowUp:-1,PageDown:5,PageUp:-5,Home:-999,End:999}[event.key];
+    if(by){event.preventDefault();self.turn(by);}
+  };
+  // A click on the name shows the next one, and after the last the first.
+  reel.onclick=function(){self.turn(self.read().at===all().length-1?-999:1);};
+  steps[0].onclick=function(){self.turn(-1);};
+  steps[1].onclick=function(){self.turn(1);};
+  color.oninput=function(){if(!isLocked) self.set(null,this.value);};
+  color.onchange=function(){pickerIsOpen=false;save();};
+  color.onblur=function(){pickerIsOpen=false;};
+}
+var eyes=new Style('eyes',$('eyes'),'Eye'),hair=new Style('hair',$('hair'),'Hair'),styles=[eyes,hair],switches=[];
+// The Special section is made anew for each race, from the list in Special.dm.
+function buildSpecials(){
+  var box=$('special').lastChild,specials=[];
+  box.textContent='';switches=[];
+  $('special').hidden=!race.specials.length;
+  race.specials.forEach(function(one){
+    var part=make('div',box,''),label=make('div',part,'','special_label');
+    make('span',label,one.name);
+    if(one.choices){switches.push(new Switch(one,part));return;}
+    make('span',label,'','count');
+    specials.push(new Style(one.kind,part,one.name));
+  });
+  styles=specials.concat(eyes,hair);
+}
+// A choice without a picture. The first one counts until another one is chosen.
+function Switch(one,box){
+  var row=make('div',box,'','special_switch');
+  function show(){
+    var at=0;
+    one.choices.forEach(function(choice,i){if(looks[one.kind]===choice.id) at=i;});
+    one.choices.forEach(function(choice,i){row.children[i].className=i===at?'active':'';});
+  }
+  one.choices.forEach(function(choice){
+    make('button',row,choice.name).onclick=function(){if(isLocked) return;looks[one.kind]=choice.id;show();save();};
+  });
+  show();
+}
+// The pictures of all but the hair, from the bottom to the top.
+function belowClothes(){return styles.slice(0,-1).map(function(style){return style.canvas;});}
+// The light rests while a color is picked: a page that is busy opens the picker empty.
+document.addEventListener('pointerdown',function(event){pickerIsOpen=event.target.className==='style_color'&&!event.target.disabled;},true);
+document.addEventListener('keydown',function(){pickerIsOpen=false;},true);
+// Like StyleColor() in Worn.dm.
+function styleTone(kind,color){
+  var tone=numbers(color),light=brightness(tone);
+  return kind==='hair'&&light<34?mix(tone,[255,255,255],(34-light)/(255-light)):tone;
+}
+// "top" under a hat, "all" under a hood or a helmet.
+function hairHidden(){
+  var found=thingsWorn().map(function(thing){return thing&&thing.hides_hair||'';});
+  return found.indexOf('all')>=0?'all':found.indexOf('top')>=0?'top':'';
+}
+
+// ---- Outfitter and Loadout. Loadout.dm has the same rules and decides in the end.
+// goods: everything there is. wardrobe: what is chosen, and what is left to pay with.
+var goods=null,wardrobe=null,openPage='side',clothes=[],lookFiles={},askedLooks={};
+for(var layer=0;layer<4;layer++) clothes.push(document.createElement('canvas'));
+function setGoods(json){
+  goods=JSON.parse(json);
+  goods.byId={};
+  goods.outfitter.concat(goods.loadout).forEach(function(block){block.goods.forEach(function(thing){goods.byId[thing.id]=thing;});});
+  showWardrobe();
+}
+// Counts the changes made here. An answer to an older one says nothing about the newest.
+var wearNumber=0,wearSentAt=0;
+function setWardrobe(json){
+  var news=JSON.parse(json);
+  // An empty list arrives as [].
+  news.outfitter=Object.assign({},news.outfitter);news.loadout=Object.assign({},news.loadout);
+  if(wearSentAt&&news.number<wearNumber){
+    if(wardrobe) ['background','outfit_look','outfit_name','outfit_hides_hair'].forEach(function(key){wardrobe[key]=news[key];});
+    return;
+  }
+  wearSentAt=0;
+  wardrobe=news;
+  showWardrobe();
+}
+function sendWear(){
+  wearSentAt=Date.now();
+  post('byond://?src=__CLIENT_REF__;creator=wear;data='+encodeURIComponent(JSON.stringify({number:wearNumber,outfitter:wardrobe.outfitter,loadout:wardrobe.loadout})));
+}
+function wear(){wearNumber++;sendWear();showWardrobe();}
+setInterval(function(){if(wearSentAt&&!isLocked&&Date.now()-wearSentAt>1500) sendWear();},500);
+// One link after the other, or the browser forgets the first one.
+var links=[];
+function post(link){links.push(link);if(links.length===1) sendLink();}
+function sendLink(){
+  location.href=links[0];
+  setTimeout(function(){links.shift();if(links.length) sendLink();},60);
+}
+document.querySelectorAll('#tabs button').forEach(function(button){button.onclick=function(){openTab(button.dataset.page);};});
+function openTab(page){
+  openPage=page;
+  ['side','outfitter','loadout'].forEach(function(id){$(id).hidden=id!==page;});
+  $('bag').hidden=page==='side';
+  document.querySelectorAll('#tabs button').forEach(function(button){button.className=button.dataset.page===page?'active':'';});
+  showWardrobe();
+}
+function make(tag,parent,text,kind){
+  var part=document.createElement(tag);
+  if(tag==='button') part.type='button';
+  if(text) part.textContent=text;
+  if(kind) part.className=kind;
+  parent.appendChild(part);
+  return part;
+}
+// As large as it fits, but only whole pixels when it is larger than drawn.
+function addPicture(box,thing,wide,high,turned){
+  var image=make('img',box),w=turned?thing.ph:thing.pw,h=turned?thing.pw:thing.ph,size=Math.min(wide/w,high/h,2);
+  if(size>1) size=Math.floor(size);
+  // It may still be on its way, see fetchPicture().
+  var tries=0;
+  image.onerror=function(){if(tries<60&&image.isConnected) setTimeout(function(){image.src=thing.picture;},Math.min(100*++tries,1000));};
+  image.src=thing.picture;image.draggable=false;
+  image.style.width=thing.pw*size+'px';image.style.height=thing.ph*size+'px';image.style.flex='none';
+  if(turned) image.style.transform='rotate(90deg)';
+}
+// Only what is drawn for this body.
+function isDrawnFor(thing){return !race||thing.bodies.indexOf(race.name+' '+sex)>=0;}
+function dropUndrawn(){
+  var isGone=false;
+  Object.keys(wardrobe.outfitter).forEach(function(slot){
+    if(!isDrawnFor(goods.byId[wardrobe.outfitter[slot]])){delete wardrobe.outfitter[slot];isGone=true;}
+  });
+  if(isGone){wearNumber++;sendWear();}
+}
+function showWardrobe(){
+  if(!goods||!wardrobe) return;
+  if(!isLocked) dropUndrawn();
+  if(openPage==='outfitter') showOutfitter();
+  if(openPage==='loadout') showLoadout();
+  if(openPage!=='side') showBag();
+  if(race) showClothes();
+}
+function showOutfitter(){
+  var box=$('outfitter'),place=box.scrollTop;
+  box.textContent='';
+  make('div',box,(wardrobe.outfit_name?'You wear the '+wardrobe.outfit_name.toLowerCase()+' of your background.':'You wear the outfit of your background, once you have chosen one.')+' What you choose here lies in your inventory. One of each, and all of it is free.','wide');
+  goods.outfitter.forEach(function(block){
+    var things=block.goods.filter(isDrawnFor);
+    if(!things.length) return;
+    make('h2',box,{outfit:'OUTFIT',face:'FACE',head:'HEAD'}[block.name]);
+    var cards=make('div',box,'','cards');
+    things.forEach(function(thing){
+      var isMine=wardrobe.outfitter[block.name]===thing.id,card=make('button',cards,'',isMine?'active':'');
+      card.title=thing.text;
+      addPicture(make('div',card,'','picture'),thing,120,68);
+      make('span',card,thing.name);
+      card.onclick=function(){
+        if(isLocked) return;
+        var before=wardrobe.outfitter[block.name];
+        if(isMine) delete wardrobe.outfitter[block.name];
+        else{
+          wardrobe.outfitter[block.name]=thing.id;
+          if(!packed()){
+            if(before) wardrobe.outfitter[block.name]=before; else delete wardrobe.outfitter[block.name];
+            return tellFull();
+          }
+        }
+        wear();
+      };
+    });
+  });
+  box.scrollTop=place;
+}
+function showLoadout(){
+  var box=$('loadout'),place=box.scrollTop,purse=make('div',document.createDocumentFragment(),'','purse');
+  box.textContent='';box.appendChild(purse);
+  [['COMPETENCY',wardrobe.competency],['CREDITS',wardrobe.credits]].forEach(function(money){
+    make('b',make('div',purse,money[0]),String(money[1]));
+  });
+  make('div',box,'For the next round only. Pay each piece with Competency or with credits. '+goods.free_clips+' thermal clips come free with a weapon.','wide');
+  goods.loadout.forEach(function(block){
+    make('h2',box,block.name.toUpperCase());
+    block.goods.forEach(function(thing){
+      var counts=wardrobe.loadout[thing.id]||[0,0],card=make('div',box,'','goods'+(counts[0]+counts[1]?' mine':''));
+      var head=make('header',card),text;
+      card.title=thing.text;
+      addPicture(make('div',head,'','picture'),thing,112,44);
+      text=make('div',head);make('b',text,thing.name);
+      if(thing.numbers) make('small',text,thing.numbers);
+      [['competency','Competency'],['credits','credits']].forEach(function(way,i){
+        var row=make('p',card),price=thing[way[0]],label=make('span',row);
+        make('b',label,String(price));label.appendChild(document.createTextNode(' '+way[1]));
+        [-1,0,1].forEach(function(step){
+          if(!step){make('b',row,String(counts[i]));return;}
+          var button=make('button',row,step>0?'+':'\u2212');
+          button.title=step>0?'One more for '+price+' '+way[1]:'One less';
+          button.disabled=step>0?wardrobe[way[0]]<price:!counts[i];
+          button.onclick=function(){
+            if(isLocked) return;
+            change(thing,i,step);
+            if(step>0&&!packed()){change(thing,i,-1);return tellFull();}
+            wardrobe[way[0]]-=price*step;
+            wear();
+          };
+        });
+      });
+    });
+  });
+  box.scrollTop=place;
+}
+function change(thing,way,step){
+  var counts=wardrobe.loadout[thing.id]||[0,0];
+  counts[way]+=step;
+  if(counts[0]+counts[1]) wardrobe.loadout[thing.id]=counts; else delete wardrobe.loadout[thing.id];
+}
+function tellFull(){$('full').hidden=false;$('full').querySelector('button').focus();}
+$('full').querySelector('button').onclick=function(){$('full').hidden=true;};
+// Finds a place for everything, or returns null. Exactly like Packing() in Loadout.dm: the free
+// clips first, then the largest things, each at the first place where it fits.
+function packed(){
+  var things=[],hasWeapon=false,places=[],bags=[goods.outfit_grid,goods.pockets_grid].map(function(size){
+    return Array.from({length:size[1]},function(){return new Array(size[0]).fill(false);});
+  });
+  function put(thing,first){
+    for(var bag=first;bag<2;bag++) for(var turned=0;turned<2;turned++){
+      var w=turned?thing.h:thing.w,h=turned?thing.w:thing.h,rows=bags[bag];
+      for(var y=0;y+h<=rows.length;y++) for(var x=0;x+w<=rows[0].length;x++){
+        var isFree=true;
+        for(var j=y;j<y+h;j++) for(var i=x;i<x+w;i++) if(rows[j][i]) isFree=false;
+        if(!isFree) continue;
+        for(j=y;j<y+h;j++) for(i=x;i<x+w;i++) rows[j][i]=true;
+        places.push({thing:thing,bag:bag,x:x,y:y,w:w,h:h,turned:!!turned});
+        return true;
+      }
+    }
+    return false;
+  }
+  goods.outfitter.forEach(function(block){var id=wardrobe.outfitter[block.name];if(id) things.push(goods.byId[id]);});
+  goods.loadout.forEach(function(block){block.goods.forEach(function(thing){
+    var counts=wardrobe.loadout[thing.id]||[0,0];
+    for(var i=0;i<counts[0]+counts[1];i++) things.push(thing);
+    if(counts[0]+counts[1]&&thing.is_weapon) hasWeapon=true;
+  });});
+  for(var i=0;hasWeapon&&i<goods.free_clips;i++) put(goods.clip,1);
+  var fits=[10,8,6,4,3,2,1].every(function(size){
+    return things.every(function(thing){return thing.w*thing.h!==size||put(thing,0);});
+  });
+  return fits?places:null;
+}
+function showBag(){
+  var places=packed()||[];
+  $('bag').textContent='';
+  [[wardrobe.outfit_name||'Outfit',goods.outfit_grid],['Pockets',goods.pockets_grid]].forEach(function(bag,number){
+    var part=make('div',$('bag'));
+    make('h2',part,bag[0].toUpperCase());
+    var squares=make('div',part,'','squares');
+    squares.style.width=bag[1][0]*31+1+'px';squares.style.height=bag[1][1]*31+1+'px';
+    places.forEach(function(place){
+      if(place.bag!==number) return;
+      var box=make('div',squares);
+      box.title=place.thing.name;
+      box.style.left=place.x*31+1+'px';box.style.top=place.y*31+1+'px';
+      box.style.width=place.w*31-1+'px';box.style.height=place.h*31-1+'px';
+      addPicture(box,place.thing,place.w*31-5,place.h*31-5,place.turned);
+    });
+  });
+}
+// What the body wears in this tab, from the bottom to the top. The Outfitter shows its own
+// choices, the Loadout what the character wears at the start and the armor that was bought.
+function thingsWorn(){
+  if(!goods||!wardrobe||openPage==='side') return [];
+  function bought(name){
+    var found=null;
+    goods.loadout.forEach(function(block){
+      if(block.name===name) block.goods.forEach(function(thing){if(wardrobe.loadout[thing.id]) found=thing;});
+    });
+    return found;
+  }
+  function chosen(slot){var id=wardrobe.outfitter[slot];return id?goods.byId[id]:null;}
+  var own={look:wardrobe.outfit_look,hides_hair:wardrobe.outfit_hides_hair};
+  if(openPage==='loadout') return [own,bought('Armor'),null,bought('Head armor')];
+  return [chosen('outfit')||own,null,chosen('face'),chosen('head')];
+}
+function looksWorn(){return thingsWorn().map(function(thing){return thing?thing.look:'';});}
+function lookKey(look){return race.name+' '+sex+' '+look;}
+function showClothes(){
+  var worn=looksWorn(),missing=[];
+  styles.forEach(function(style){style.show();});
+  clothes.forEach(function(canvas,i){
+    var look=worn[i],file=look&&lookFiles[lookKey(look)];
+    canvas.hidden=!file;
+    if(file) drawBody(canvas,file+'_'+side+'.png');
+    // Also those that were asked for too long ago.
+    else if(look&&!(Date.now()-askedLooks[lookKey(look)]<2000)){missing.push(look);askedLooks[lookKey(look)]=Date.now();}
+  });
+  if(missing.length) post('byond://?src=__CLIENT_REF__;creator=looks;sex='+sex+';names='+missing.join(','));
+}
+function looksReady(json){
+  var news=JSON.parse(json);
+  Object.keys(news.files).forEach(function(look){
+    var file=news.files[look];
+    lookFiles[news.race+' '+news.sex+' '+look]=file;
+    // All four sides, so nothing is missing when the body turns.
+    for(var i=0;i<4;i++) if(!pictures[file+'_'+i+'.png']) fetchPicture(file+'_'+i+'.png',0);
+  });
+  if(race) showClothes();
+}
+setInterval(function(){if(race&&looksWorn().some(function(look){return look&&!lookFiles[lookKey(look)];})) showClothes();},1000);
+
+// The pictures of the body, each loaded once. The game may announce one before the file has
+// arrived, and a picture that failed never loads by itself, so it is fetched until it is there.
+var pictures={};
+function fetchPicture(file,tries){
+  var picture=pictures[file]=new Image();
+  picture.onload=function(){
+    document.querySelectorAll('#body canvas').forEach(function(canvas){if(canvas.file===file) stretch(canvas,glitched(picture));});
+  };
+  picture.onerror=function(){
+    if(tries>=60) return;
+    // Perhaps it got lost: have it sent again.
+    if(tries%10===9) askAgain(file);
+    setTimeout(function(){fetchPicture(file,tries+1);},Math.min(100*(tries+1),1000));
+  };
+  picture.src=file;
+}
+function askAgain(file){
+  if(/^style_/.test(file)){
+    // Once for all of them.
+    if(Date.now()-stylesAskedAt>5000){stylesAskedAt=Date.now();post('byond://?src=__CLIENT_REF__;creator=styles');}
+    return;
+  }
+  var name=file.replace(/_\d\.png$/,'');
+  looksWorn().forEach(function(look){
+    if(look&&lookFiles[lookKey(look)]===name) post('byond://?src=__CLIENT_REF__;creator=looks;again=1;sex='+sex+';names='+look);
+  });
+}
+function drawBody(canvas,file){
+  canvas.file=file;
+  if(!pictures[file]) fetchPicture(file,0);
+  var picture=pictures[file];
+  if(picture.complete&&picture.naturalWidth) stretch(canvas,glitched(picture));
+  // Something else was worn there before. It must not stay until the new picture is here.
+  else if(canvas.isStyle||clothes.indexOf(canvas)>=0) canvas.width=canvas.width;
+}
+// Thicker repeats the pixels on the lines of this side, thinner leaves them out, and all
+// that is beside a line moves by one pixel, like WidenedIcon().
+function widened(picture){
+  var canvas=document.createElement('canvas'),pen=canvas.getContext('2d'),wide=canvas.width=picture.width,high=canvas.height=picture.height;
+  // The sides come in the order south, west, north, east.
+  var isSide=side%2===1,lines=race.lines[sex][isSide?'side':side?'north':'south'];
+  pen.drawImage(picture,0,0);
+  lines.forEach(function(text,i){
+    var move=(isSide?side===3:i===1)?1:-1,points=text.split(' ').map(function(point){return point.split(':').map(Number);});
+    points.forEach(function(point,n){
+      var row=point[0],rows=(n+1<points.length?points[n+1][0]:high)-row,column=side===1?wide-1-point[1]:point[1];
+      // Of the drawing: everything beside the line, for a thicker body also the line.
+      var from=move<0?0:column+(width>0?0:1),to=move>0?wide:column+(width>0?1:0);
+      // Its old and its new place, but never the pixel that is repeated.
+      var clearFrom=move<0?0:column+(width>0?1:0),clearTo=move>0?wide:column+(width>0?0:1);
+      pen.clearRect(clearFrom,row,clearTo-clearFrom,rows);
+      pen.drawImage(picture,from,row,to-from,rows,from+move*width,row,to-from,rows);
+    });
+  });
+  return canvas;
+}
+// Taller repeats rows of the picture, shorter leaves them out, like StretchedIcon().
+function stretch(canvas,picture){
+  if(width) picture=widened(picture);
+  var rows=race.rows[sex].slice(0,Math.abs(height)*heightPixels).sort(function(a,b){return a-b;});
+  var wide=picture.width,high=picture.height,taller=height>0;
+  canvas.width=wide;canvas.height=high+(taller?rows.length:-rows.length);
+  canvas.style.height=canvas.height*4+'px';
+  var pen=canvas.getContext('2d'),from=0,to=0;
+  pen.imageSmoothingEnabled=false;
+  rows.concat(high).forEach(function(row,i){
+    var end=i<rows.length&&taller?row+1:row;
+    if(end>from) pen.drawImage(picture,0,from,wide,end-from,0,to,wide,end-from);
+    to+=end-from;
+    from=taller?row:row+1;
+  });
+  // Hair above the edge of a hat. The head is never stretched, so the row is that of the drawing.
+  if(canvas.cut) pen.clearRect(0,0,wide,canvas.cut);
+  canvas.isDrawn=true;
+}
+
+// ---- The glitch. Every 15 seconds the legs or the chest lose their hold for a moment:
+// pieces of them slip to the side by whole pixels of the drawing and turn weak.
+var glitch={every:15000,step:70,steps:6,next:null,shown:-1,from:0,to:0,pieces:null};
+function playGlitch(now){
+  if(holo.calm||!entrance.isDone||!race){glitch.next=null;return endGlitch();}
+  // Also after a pause, because a hidden window is not drawn.
+  if(glitch.next===null||now-glitch.next>1000){glitch.next=now+glitch.every;return endGlitch();}
+  if(now<glitch.next) return;
+  var step=Math.floor((now-glitch.next)/glitch.step);
+  if(step>=glitch.steps){glitch.next+=glitch.every;return endGlitch();}
+  if(step===glitch.shown) return;
+  if(glitch.shown<0){
+    // The rows of the drawing: from the shoulders to the belly, or from the thighs down.
+    var rows=race.rows[sex],isLegs=Math.random()<.5;
+    glitch.from=isLegs?rows[0]-4:rows[3]-8;glitch.to=isLegs?126:rows[1];
+  }
+  glitch.shown=step;
+  glitch.pieces=[];
+  // Whole again for one step in the middle, so it flickers twice.
+  for(var row=glitch.from;step!==3&&row<glitch.to;){
+    var high=Math.min(2+Math.floor(Math.random()*7),glitch.to-row);
+    glitch.pieces.push({row:row,high:high,slip:Math.floor(Math.random()*7)-3,light:Math.random()<.3?.25:.75});
+    row+=high;
+  }
+  redrawBody();
+}
+function endGlitch(){
+  if(glitch.shown<0) return;
+  glitch.shown=-1;glitch.pieces=null;
+  redrawBody();
+}
+function redrawBody(){
+  race.parts[sex].forEach(function(part){if(!part.image.hidden) drawBody(part.image,part.image.file);});
+  clothes.concat(belowClothes(),hair.canvas).forEach(function(canvas){if(!canvas.hidden) drawBody(canvas,canvas.file);});
+}
+// The picture with its pieces out of place. Every part of the body slips the same way.
+function glitched(picture){
+  if(!glitch.pieces) return picture;
+  var canvas=document.createElement('canvas'),pen=canvas.getContext('2d'),wide=canvas.width=picture.width;
+  canvas.height=picture.height;
+  pen.drawImage(picture,0,0);
+  glitch.pieces.forEach(function(piece){
+    pen.clearRect(0,piece.row,wide,piece.high);
+    pen.globalAlpha=piece.light;
+    pen.drawImage(picture,0,piece.row,wide,piece.high,piece.slip,piece.row,wide,piece.high);
+  });
+  return canvas;
+}
+
+// ---- Height and width, a tug of war each. The knot is pulled along the rope, or a click
+// on a segment brings it there. The body follows from segment to segment.
+var ropes={
+  height:{get:function(){return height;},set:function(steps){height=steps;}},
+  width:{get:function(){return width;},set:function(steps){width=steps;}}
+};
+Object.keys(ropes).forEach(function(name){
+  var rope=ropes[name],box=$(name),knot=box.querySelector('.knot'),line=box.querySelector('.rope'),pulledFrom=null;
+  rope.steps=0;
+  rope.build=function(steps){
+    if(steps!==rope.steps){
+      rope.steps=steps;
+      line.querySelectorAll('i').forEach(function(segment){segment.remove();});
+      for(var i=-steps;i<=steps;i++) line.insertBefore(document.createElement('i'),knot);
+      knot.style.width=100/(steps*2+1)+'%';
+      knot.setAttribute('aria-valuemin',-steps);knot.setAttribute('aria-valuemax',steps);
+    }
+    show(rope.get());
+  };
+  // The place of the knot can be between two segments while it is pulled.
+  function show(place){
+    var value=rope.get();
+    knot.style.left=(place+rope.steps)*100/(rope.steps*2+1)+'%';
+    knot.setAttribute('aria-valuenow',value);
+    line.querySelectorAll('i').forEach(function(segment,i){
+      var step=i-rope.steps;
+      segment.className=(step?'':'middle')+(value&&step*value>=0&&Math.abs(step)<=Math.abs(value)?' pulled':'');
+    });
+    box.querySelector('.normal').className='normal'+(value?'':' active');
+  }
+  function limit(place){return Math.max(-rope.steps,Math.min(place,rope.steps));}
+  function setSteps(steps){
+    if(steps===rope.get()) return;
+    rope.set(steps);
+    race.parts[sex].forEach(showPart);
+  }
+  function pullTo(steps){
+    if(!race||isLocked) return;
+    setSteps(limit(steps));show(rope.get());save();
+  }
+  function placeOf(event){
+    var area=line.getBoundingClientRect();
+    return (event.clientX-area.left)/area.width*(rope.steps*2+1)-rope.steps-.5;
+  }
+  function letGo(){
+    if(pulledFrom===null) return;
+    pulledFrom=null;
+    line.className='rope';
+    show(rope.get());save();
+  }
+  line.onpointerdown=function(event){
+    if(!race||isLocked||event.button) return;
+    // Held where it was grabbed. Anywhere else, the knot comes to the mouse first.
+    if(event.target!==knot) pullTo(Math.round(placeOf(event)));
+    pulledFrom=placeOf(event)-rope.get();
+    // For the arrow keys. The browser would take the focus away again after this.
+    event.preventDefault();knot.focus();
+    line.setPointerCapture(event.pointerId);
+  };
+  line.onpointermove=function(event){
+    if(pulledFrom===null) return;
+    if(isLocked){letGo();return;}
+    line.className='rope held';
+    var place=limit(placeOf(event)-pulledFrom);
+    setSteps(Math.round(place));show(place);
+  };
+  line.onpointerup=line.onpointercancel=letGo;
+  box.querySelector('.normal').onclick=function(){pullTo(0);};
+  knot.onkeydown=function(event){
+    var steps={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[event.key];
+    if(!steps) return;
+    event.preventDefault();
+    pullTo(rope.get()+steps);
+  };
+});
+
+// Changes go to the server at once. One that got lost is sent again.
+var saved=null,sent=null,sentAt=0;
+function state(){return JSON.stringify({race:race.name,sex:sex,looks:looks,height:height,width:width});}
+function save(){
+  if(!race||isLocked) return;
+  var now=state();
+  if(now===saved||(now===sent&&Date.now()-sentAt<1500)) return;
+  sent=now;sentAt=Date.now();
+  post('byond://?src=__CLIENT_REF__;creator=body;data='+encodeURIComponent(now));
+}
+function bodySaved(answer){saved=answer;}
+setInterval(save,500);
+document.documentElement.addEventListener('mouseleave',save);
+window.addEventListener('blur',save);
+document.addEventListener('keydown',function(event){
+  if(event.key==='Escape'&&!$('full').hidden) $('full').hidden=true;
+  else if(event.key==='Escape') location.href='byond://?src=__CLIENT_REF__;creator=leave';
+});
+
+// ---- The projection. Colors, glass and the switch for calm windows come from Holo.js.
+
+// The projector on the floor.
+var floor={x:178,y:630,wide:128,flat:.24};
+// Pixels of the page for each drawn one, and where the lowest row of the body ends.
+var dot=4,feet=618;
+var motes=[],lastLight=0,lightColors=null;
+for(var m=0;m<60;m++) motes.push({side:Math.random()*2-1,up:Math.random(),speed:.03+Math.random()*.07,size:.6+Math.random()*1.5});
+
+// The entrance, once each time the window opens, in milliseconds: a thin light climbs,
+// widens to a cone, the body is read from the feet to the head while one ring climbs with
+// it, and then the cone goes out. Only the glow of the body and the projector stay.
+var entrance={at:0,waited:0,isDone:false,climb:400,widen:1200,read:2200,readEnd:5200,end:6400};
+function during(from,to){
+  var part=Math.max(0,Math.min((entrance.at-from)/(to-from),1));
+  return part*part*(3-2*part);
+}
+function playEntrance(passed){
+  if(entrance.isDone||!race) return;
+  if(holo.calm) entrance.at=entrance.end;
+  // The pictures of the body may still be on their way. Not longer than 3 seconds.
+  else if(entrance.at+passed>=entrance.read&&entrance.waited<3000&&!isBodyDrawn()) entrance.waited+=passed;
+  else entrance.at+=passed;
+  if(entrance.at>=entrance.end) entrance.isDone=true;
+  showRead();
+}
+function isBodyDrawn(){return race.parts[sex].every(function(part){return part.image.hidden||part.image.isDrawn;});}
+// How many rows of the body are there already, up to 134 for the tallest one.
+function rowsRead(){return during(entrance.read,entrance.readEnd)*134;}
+function showRead(){
+  var rows=Math.floor(rowsRead());
+  $('body').style.clipPath=rows>=134?'':'inset('+(536-rows*dot)+'px -40px '+(rows?-40:0)+'px -40px)';
+}
+// What the light looks like now. The ring is at the row that is being read.
+function lightNow(){
+  if(entrance.isDone) return {cone:0};
+  var rows=rowsRead(),reads=entrance.at>entrance.read&&entrance.at<entrance.readEnd;
+  return {
+    cone:1-during(entrance.readEnd,entrance.end),
+    high:during(entrance.climb,entrance.widen+300),
+    wide:.06+.94*during(entrance.widen,entrance.read),
+    line:feet-rows*dot,rows:Math.floor(rows),reads:reads,
+    // It appears at the feet and is gone above the head.
+    ring:during(entrance.read-200,entrance.read+300)*(1-during(entrance.readEnd-500,entrance.readEnd))
+  };
+}
+
+function ring(pen,y,size,from,to,width,color,alpha){
+  pen.beginPath();pen.ellipse(floor.x,y,size,size*floor.flat,0,from,to);
+  pen.lineWidth=width;pen.strokeStyle=shade(color,alpha);pen.stroke();
+}
+function drawLight(now){
+  requestAnimationFrame(drawLight);
+  // 25 pictures a second. A calm window only needs a new one after a change.
+  if(document.hidden||pickerIsOpen||now-lastLight<(holo.calm?250:36)) return;
+  playEntrance(Math.min(now-lastLight,100));
+  playGlitch(now);
+  lastLight=now;
+  if(!lightColors) lightColors=holoColors();
+  var c=lightColors,w=720,h=820,time=holo.calm?0:now/1000;
+  // The light is never quite steady, like a real projector. Slow and weak.
+  var power=1+.05*Math.sin(time*5.1)+.04*Math.sin(time*8.3+1);
+  var light=lightNow();
+  drawBehind(fitCanvas($('light_back'),w,h),w,h,c,time,power,light);
+  drawBefore(fitCanvas($('light_front'),w,h),w,h,c,time,power,light);
+}
+function drawBehind(pen,w,h,c,time,power,light){
+  pen.clearRect(0,0,w,h);
+  pen.globalCompositeOperation='lighter';
+  // The floor: a glow and a grid that runs away into the dark.
+  pen.save();
+  pen.translate(floor.x,floor.y);pen.scale(1,.42);
+  var glow=pen.createRadialGradient(0,0,0,0,0,430);
+  glow.addColorStop(0,shade(c.accent,.55*power));glow.addColorStop(.35,shade(c.accent,.17));glow.addColorStop(1,shade(c.accent,0));
+  pen.fillStyle=glow;pen.fillRect(-430,-430,1100,860);
+  pen.restore();
+  for(var i=-9;i<=14;i++){
+    var line=pen.createLinearGradient(0,530,0,h);
+    line.addColorStop(0,shade(c.accent,0));line.addColorStop(1,shade(c.accent,.30));
+    pen.strokeStyle=line;pen.lineWidth=1;
+    pen.beginPath();pen.moveTo(floor.x+i*26,530);pen.lineTo(floor.x+i*75,h);pen.stroke();
+  }
+  for(i=0;i<9;i++){
+    var y=536+i*i*4.4;
+    pen.fillStyle=shade(c.accent,.05+i*.024);pen.fillRect(0,y,w,1);
+  }
+  if(light.cone) drawCone(pen,c,time,power,light);
+  drawProjector(pen,c,time,power,Math.PI,Math.PI*2);
+  // Half of the ring is behind the body, the other half in front of it.
+  if(light.ring) drawDisc(pen,c,light.line,light.ring,Math.PI,Math.PI*2);
+}
+// The cone of light, widest above the head, with rays that wander inside it.
+function drawCone(pen,c,time,power,light){
+  var top=floor.y-590*light.high,low=70*light.wide,far=low+95*light.wide*light.high;
+  // While it is thin, all of its light is in one place and reaches up to its tip.
+  var tight=1-light.wide,cone=pen.createLinearGradient(0,floor.y,0,top);
+  cone.addColorStop(0,shade(c.hot,(.42+.4*tight)*power));cone.addColorStop(.25,shade(c.accent,(.24+.5*tight)*power));
+  cone.addColorStop(.85,shade(c.accent,.05+.55*tight));cone.addColorStop(1,shade(c.accent,0));
+  pen.fillStyle=cone;
+  function beam(from,to){
+    pen.beginPath();pen.moveTo(floor.x+from*low,floor.y);pen.lineTo(floor.x+from*far,top);
+    pen.lineTo(floor.x+to*far,top);pen.lineTo(floor.x+to*low,floor.y);pen.fill();
+  }
+  pen.globalAlpha=light.cone;
+  beam(-1,1);
+  for(var i=0;i<9;i++){
+    var spot=Math.sin(time*.17+i*2.4)*.93,wide=.05+.04*Math.sin(time*.4+i);
+    pen.globalAlpha=light.cone*(.30+.20*Math.sin(time*.9+i*1.7));
+    beam(spot-wide,spot+wide);
+  }
+  pen.globalAlpha=1;
+  motes.forEach(function(mote){
+    var up=(mote.up+time*mote.speed)%1,at=floor.y-up*560,reach=(70+up*92)*light.wide;
+    if(at<top) return;
+    pen.fillStyle=shade(c.hot,.75*Math.sin(up*Math.PI)*light.cone);
+    pen.fillRect(floor.x+mote.side*reach,at,mote.size,mote.size*2);
+  });
+}
+function drawBefore(pen,w,h,c,time,power,light){
+  pen.clearRect(0,0,w,h);
+  pen.globalCompositeOperation='lighter';
+  drawProjector(pen,c,time,power,0,Math.PI);
+  if(light.ring) drawDisc(pen,c,light.line,light.ring,0,Math.PI);
+  if(light.reads) drawReading(pen,c,light);
+  if(light.cone){
+    // Light that rises over the feet.
+    var rise=pen.createLinearGradient(0,floor.y+8,0,floor.y-120);
+    rise.addColorStop(0,shade(c.hot,.30*power*light.cone*light.high));rise.addColorStop(1,shade(c.accent,0));
+    pen.fillStyle=rise;
+    pen.beginPath();pen.moveTo(floor.x-74*light.wide,floor.y+8);pen.lineTo(floor.x-90*light.wide,floor.y-120);pen.lineTo(floor.x+90*light.wide,floor.y-120);pen.lineTo(floor.x+74*light.wide,floor.y+8);pen.fill();
+  }
+  // Corners of the picture.
+  pen.strokeStyle=shade(c.hot,.55);pen.lineWidth=1.5;
+  [[12,12,1,1],[w-12,12,-1,1],[12,h-12,1,-1],[w-12,h-12,-1,-1]].forEach(function(corner){
+    pen.beginPath();pen.moveTo(corner[0],corner[1]+corner[3]*22);pen.lineTo(corner[0],corner[1]);pen.lineTo(corner[0]+corner[2]*22,corner[1]);pen.stroke();
+  });
+}
+// The row that is being read, and above it loose pixels that are about to become body.
+function drawReading(pen,c,light){
+  var y=feet-light.rows*dot;
+  var line=pen.createLinearGradient(floor.x-100,0,floor.x+100,0);
+  line.addColorStop(0,shade(c.hot,0));line.addColorStop(.5,shade(c.white,.7*light.ring));line.addColorStop(1,shade(c.hot,0));
+  pen.fillStyle=line;pen.fillRect(floor.x-100,y-dot,200,dot);
+  for(var row=1;row<14;row++) for(var i=0;i<7-row/2;i++){
+    // Closer to the middle than to the sides, like the body.
+    var column=Math.round((Math.random()+Math.random()-1)*20);
+    pen.fillStyle=shade(i%3?c.hot:c.white,(.6-row*.04)*light.ring);
+    pen.fillRect(floor.x+column*dot,y-(row+1)*dot,dot,dot);
+  }
+}
+// The rings of the projector. Called for the half behind and the half in front.
+function drawProjector(pen,c,time,power,from,to){
+  function piece(size,start,length,width,color,alpha){
+    // Only the part of the arc that lies in this half.
+    start=(start%6.283+6.283)%6.283;
+    [start,start-6.283].forEach(function(at){
+      var a=Math.max(at,from),b=Math.min(at+length,to);
+      if(b>a) ring(pen,floor.y,size,a,b,width,color,alpha);
+    });
+  }
+  ring(pen,floor.y,floor.wide,from,to,9,c.accent,.20*power);
+  ring(pen,floor.y,floor.wide,from,to,2,c.hot,.9*power);
+  ring(pen,floor.y,floor.wide*.56,from,to,6,c.accent,.34*power);
+  ring(pen,floor.y,floor.wide*.56,from,to,1.5,c.white,.9*power);
+  for(var i=0;i<3;i++) piece(floor.wide*1.17,time*.25+i*2.094,1.35,3,c.accent,.8);
+  for(i=0;i<48;i++) piece(floor.wide*.84,-time*.16+i*.1309,.035,i%4?5:10,c.hot,i%4?.35:.75);
+}
+function drawDisc(pen,c,y,seen,from,to){
+  var size=88+(floor.y-y)*.09;
+  ring(pen,y,size,from,to,10,c.accent,.20*seen);
+  ring(pen,y,size,from,to,1.6,c.white,.75*seen);
+}
+// CharacterWindow.html shows both windows together.
+window.showsItself=true;
+function fitStage(){
+  if(window.isRolledUp) return;
+  var high=innerHeight-32,size=Math.min(innerWidth/720,high/820);
+  $('stage').style.transform='translate('+(innerWidth-720*size)/2+'px,'+(high-820*size)/2+'px) scale('+size+')';
+}
+window.addEventListener('resize',fitStage);
+fitStage();
+setCalm('__HOLO_MOVES__'==='0');
+var setColors=setTheme;
+setTheme=function(json){
+  setColors(json);
+  setCalm(JSON.parse(json).holo_moves==='0');
+  lightColors=null;
+};
+openTab('side');
+requestAnimationFrame(drawLight);
+ready('creator_body');
+</script></body></html>

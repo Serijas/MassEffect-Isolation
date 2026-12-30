@@ -1,0 +1,2009 @@
+macro "macro"
+    elem
+        name = "MouseDown"
+        command = ".output gearwindow.gearbrowser:pressDown [[button as params]]&[[gearwindow.gearbrowser.mouse-pos.x]]&[[gearwindow.gearbrowser.mouse-pos.y]]"
+        is-disabled = false
+        pass-through = true
+    elem
+        name = "MouseUp"
+        command = ".output gearwindow.gearbrowser:letGo [[button as params]]&[[gearwindow.gearbrowser.mouse-pos.x]]&[[gearwindow.gearbrowser.mouse-pos.y]]"
+        is-disabled = false
+        pass-through = true
+    elem
+        name = "ESCAPE"
+        command = ".output gearwindow.gearbrowser:endDrag 1"
+        is-disabled = false
+    elem
+        name = "C"
+        command = "take-cover"
+        is-disabled = false
+    elem
+        name = "SHIFT+C"
+        command = "take-cover"
+        is-disabled = false
+    elem
+        name = "X"
+        command = "crouch"
+        is-disabled = false
+    elem
+        name = "SHIFT+X"
+        command = "crouch"
+        is-disabled = false
+    elem
+        name = "V"
+        command = "prone"
+        is-disabled = false
+    elem
+        name = "SHIFT+V"
+        command = "prone"
+        is-disabled = false
+    elem
+        name = "R"
+        command = "reload"
+        is-disabled = false
+    elem
+        name = "SHIFT+R"
+        command = "reload"
+        is-disabled = false
+    elem
+        name = "CTRL+R"
+        command = "eject-clip"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+R"
+        command = "eject-clip"
+        is-disabled = false
+    elem
+        name = "H"
+        command = "draw-or-holster"
+        is-disabled = false
+    elem
+        name = "SHIFT+H"
+        command = "draw-or-holster"
+        is-disabled = false
+    elem
+        name = "I"
+        command = "inventory"
+        is-disabled = false
+    elem
+        name = "SHIFT+I"
+        command = "inventory"
+        is-disabled = false
+    elem
+        name = "1"
+        command = "primary-weapon"
+        is-disabled = false
+    elem
+        name = "SHIFT+1"
+        command = "primary-weapon"
+        is-disabled = false
+    elem
+        name = "2"
+        command = "sidearm"
+        is-disabled = false
+    elem
+        name = "SHIFT+2"
+        command = "sidearm"
+        is-disabled = false
+    elem
+        name = "Any"
+        command = ".winset \"mainwindow.input.text=\""
+        is-disabled = false
+    elem
+        name = "RETURN"
+        command = ".begin-chat"
+        is-disabled = false
+    elem
+        name = "F11"
+        command = ".toggle-titlebar"
+        is-disabled = false
+    elem
+        name = "CTRL"
+        command = ".begin-turning"
+        is-disabled = false
+    elem
+        name = "CTRL+UP"
+        command = ".end-turning"
+        is-disabled = false
+
+	elem 
+		name = "CENTER+REP"
+		command = ".center"
+		is-disabled = false
+	elem 
+		name = "NORTHEAST+REP"
+		command = ".northeast"
+		is-disabled = false
+	elem 
+		name = "SOUTHEAST+REP"
+		command = ".southeast"
+		is-disabled = false
+	elem 
+		name = "SOUTHWEST+REP"
+		command = ".southwest"
+		is-disabled = false
+	elem 
+		name = "NORTHWEST+REP"
+		command = ".northwest"
+		is-disabled = false
+	elem 
+		name = "WEST+REP"
+		command = ".west"
+		is-disabled = false
+	elem 
+		name = "NORTH+REP"
+		command = ".north"
+		is-disabled = false
+	elem 
+		name = "EAST+REP"
+		command = ".east"
+		is-disabled = false
+	elem 
+		name = "SOUTH+REP"
+		command = ".south"
+		is-disabled = false
+	elem 
+		name = "F1"
+		command = ".options"
+		is-disabled = false
+	elem 
+		name = "F2"
+		command = ".screenshot auto"
+		is-disabled = false
+	elem 
+		name = "SHIFT+F2"
+		command = ".screenshot"
+		is-disabled = false
+    elem
+        name = "SPACE"
+        command = ".start-run"
+        is-disabled = false
+    elem
+        name = "SPACE+UP"
+        command = ".stop-run"
+        is-disabled = false
+    elem
+        name = "SHIFT+SPACE"
+        command = ".start-run"
+        is-disabled = false
+    elem
+        name = "SHIFT+SPACE+UP"
+        command = ".stop-run"
+        is-disabled = false
+    elem
+        name = "CTRL+SPACE"
+        command = ".start-run"
+        is-disabled = false
+    elem
+        name = "CTRL+SPACE+UP"
+        command = ".stop-run"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+SPACE"
+        command = ".start-run"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+SPACE+UP"
+        command = ".stop-run"
+        is-disabled = false
+    elem
+        name = "ALT+SPACE"
+        command = ".start-run"
+        is-disabled = false
+    elem
+        name = "ALT+SPACE+UP"
+        command = ".stop-run"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+SPACE"
+        command = ".start-run"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+SPACE+UP"
+        command = ".stop-run"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+SPACE"
+        command = ".start-run"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+SPACE+UP"
+        command = ".stop-run"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+SPACE"
+        command = ".start-run"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+SPACE+UP"
+        command = ".stop-run"
+        is-disabled = false
+    elem
+        name = "SHIFT"
+        command = ".radial-down"
+        is-disabled = false
+    elem
+        name = "SHIFT+UP"
+        command = ".radial-up"
+        is-disabled = false
+    elem
+        name = "SHIFT+NORTH+REP"
+        command = ".north"
+        is-disabled = false
+    elem
+        name = "SHIFT+SOUTH+REP"
+        command = ".south"
+        is-disabled = false
+    elem
+        name = "SHIFT+EAST+REP"
+        command = ".east"
+        is-disabled = false
+    elem
+        name = "SHIFT+WEST+REP"
+        command = ".west"
+        is-disabled = false
+    elem
+        name = "SHIFT+NORTHEAST+REP"
+        command = ".northeast"
+        is-disabled = false
+    elem
+        name = "SHIFT+NORTHWEST+REP"
+        command = ".northwest"
+        is-disabled = false
+    elem
+        name = "SHIFT+SOUTHEAST+REP"
+        command = ".southeast"
+        is-disabled = false
+    elem
+        name = "SHIFT+SOUTHWEST+REP"
+        command = ".southwest"
+        is-disabled = false
+    elem
+        name = "CTRL+NORTH+REP"
+        command = ".face-direction 1"
+        is-disabled = false
+
+    elem
+        name = "CTRL+SHIFT+NORTH+REP"
+        command = ".face-direction 1"
+        is-disabled = false
+
+    elem
+        name = "CTRL+SOUTH+REP"
+        command = ".face-direction 2"
+        is-disabled = false
+
+    elem
+        name = "CTRL+SHIFT+SOUTH+REP"
+        command = ".face-direction 2"
+        is-disabled = false
+
+    elem
+        name = "CTRL+EAST+REP"
+        command = ".face-direction 4"
+        is-disabled = false
+
+    elem
+        name = "CTRL+SHIFT+EAST+REP"
+        command = ".face-direction 4"
+        is-disabled = false
+
+    elem
+        name = "CTRL+WEST+REP"
+        command = ".face-direction 8"
+        is-disabled = false
+
+    elem
+        name = "CTRL+SHIFT+WEST+REP"
+        command = ".face-direction 8"
+        is-disabled = false
+
+    elem
+        name = "CTRL+NORTHEAST+REP"
+        command = ".face-direction 5"
+        is-disabled = false
+
+    elem
+        name = "CTRL+SHIFT+NORTHEAST+REP"
+        command = ".face-direction 5"
+        is-disabled = false
+
+    elem
+        name = "CTRL+NORTHWEST+REP"
+        command = ".face-direction 9"
+        is-disabled = false
+
+    elem
+        name = "CTRL+SHIFT+NORTHWEST+REP"
+        command = ".face-direction 9"
+        is-disabled = false
+
+    elem
+        name = "CTRL+SOUTHEAST+REP"
+        command = ".face-direction 6"
+        is-disabled = false
+
+    elem
+        name = "CTRL+SHIFT+SOUTHEAST+REP"
+        command = ".face-direction 6"
+        is-disabled = false
+
+    elem
+        name = "CTRL+SOUTHWEST+REP"
+        command = ".face-direction 10"
+        is-disabled = false
+
+    elem
+        name = "CTRL+SHIFT+SOUTHWEST+REP"
+        command = ".face-direction 10"
+        is-disabled = false
+    elem
+        name = "CTRL+W+REP"
+        command = ".shuffle 1 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+W+REP"
+        command = ".shuffle 1 1"
+        is-disabled = false
+    elem
+        name = "CTRL+S+REP"
+        command = ".shuffle 2 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+S+REP"
+        command = ".shuffle 2 1"
+        is-disabled = false
+    elem
+        name = "CTRL+D+REP"
+        command = ".shuffle 4 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+D+REP"
+        command = ".shuffle 4 1"
+        is-disabled = false
+    elem
+        name = "CTRL+A+REP"
+        command = ".shuffle 8 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+A+REP"
+        command = ".shuffle 8 1"
+        is-disabled = false
+    elem
+        name = "ALT"
+        command = ".winset \"mainwindow.input.text=\""
+        is-disabled = false
+    elem
+        name = "ALT+UP"
+        command = ".winset \"mainwindow.input.text=\""
+        is-disabled = false
+    elem
+        name = "ALT+C"
+        command = "take-cover"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+C"
+        command = "take-cover"
+        is-disabled = false
+    elem
+        name = "ALT+X"
+        command = "crouch"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+X"
+        command = "crouch"
+        is-disabled = false
+    elem
+        name = "ALT+V"
+        command = "prone"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+V"
+        command = "prone"
+        is-disabled = false
+    elem
+        name = "ALT+R"
+        command = "reload"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+R"
+        command = "reload"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+R"
+        command = "eject-clip"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+R"
+        command = "eject-clip"
+        is-disabled = false
+    elem
+        name = "ALT+H"
+        command = "draw-or-holster"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+H"
+        command = "draw-or-holster"
+        is-disabled = false
+    elem
+        name = "ALT+I"
+        command = "inventory"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+I"
+        command = "inventory"
+        is-disabled = false
+    elem
+        name = "ALT+1"
+        command = "primary-weapon"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+1"
+        command = "primary-weapon"
+        is-disabled = false
+    elem
+        name = "ALT+2"
+        command = "sidearm"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+2"
+        command = "sidearm"
+        is-disabled = false
+    elem
+        name = "ALT+CENTER+REP"
+        command = ".center"
+        is-disabled = false
+    elem
+        name = "ALT+NORTHEAST+REP"
+        command = ".northeast"
+        is-disabled = false
+    elem
+        name = "ALT+SOUTHEAST+REP"
+        command = ".southeast"
+        is-disabled = false
+    elem
+        name = "ALT+SOUTHWEST+REP"
+        command = ".southwest"
+        is-disabled = false
+    elem
+        name = "ALT+NORTHWEST+REP"
+        command = ".northwest"
+        is-disabled = false
+    elem
+        name = "ALT+WEST+REP"
+        command = ".west"
+        is-disabled = false
+    elem
+        name = "ALT+NORTH+REP"
+        command = ".north"
+        is-disabled = false
+    elem
+        name = "ALT+EAST+REP"
+        command = ".east"
+        is-disabled = false
+    elem
+        name = "ALT+SOUTH+REP"
+        command = ".south"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+NORTH+REP"
+        command = ".north"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+SOUTH+REP"
+        command = ".south"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+EAST+REP"
+        command = ".east"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+WEST+REP"
+        command = ".west"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+NORTHEAST+REP"
+        command = ".northeast"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+NORTHWEST+REP"
+        command = ".northwest"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+SOUTHEAST+REP"
+        command = ".southeast"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+SOUTHWEST+REP"
+        command = ".southwest"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+NORTH+REP"
+        command = ".face-direction 1"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+NORTH+REP"
+        command = ".face-direction 1"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+SOUTH+REP"
+        command = ".face-direction 2"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+SOUTH+REP"
+        command = ".face-direction 2"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+EAST+REP"
+        command = ".face-direction 4"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+EAST+REP"
+        command = ".face-direction 4"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+WEST+REP"
+        command = ".face-direction 8"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+WEST+REP"
+        command = ".face-direction 8"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+NORTHEAST+REP"
+        command = ".face-direction 5"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+NORTHEAST+REP"
+        command = ".face-direction 5"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+NORTHWEST+REP"
+        command = ".face-direction 9"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+NORTHWEST+REP"
+        command = ".face-direction 9"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+SOUTHEAST+REP"
+        command = ".face-direction 6"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+SOUTHEAST+REP"
+        command = ".face-direction 6"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+SOUTHWEST+REP"
+        command = ".face-direction 10"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+SOUTHWEST+REP"
+        command = ".face-direction 10"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+W+REP"
+        command = ".shuffle 1 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+W+REP"
+        command = ".shuffle 1 1"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+S+REP"
+        command = ".shuffle 2 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+S+REP"
+        command = ".shuffle 2 1"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+D+REP"
+        command = ".shuffle 4 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+D+REP"
+        command = ".shuffle 4 1"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+A+REP"
+        command = ".shuffle 8 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+A+REP"
+        command = ".shuffle 8 1"
+        is-disabled = false
+
+macro "wasd"
+    elem
+        name = "MouseDown"
+        command = ".output gearwindow.gearbrowser:pressDown [[button as params]]&[[gearwindow.gearbrowser.mouse-pos.x]]&[[gearwindow.gearbrowser.mouse-pos.y]]"
+        is-disabled = false
+        pass-through = true
+    elem
+        name = "MouseUp"
+        command = ".output gearwindow.gearbrowser:letGo [[button as params]]&[[gearwindow.gearbrowser.mouse-pos.x]]&[[gearwindow.gearbrowser.mouse-pos.y]]"
+        is-disabled = false
+        pass-through = true
+    elem
+        name = "ESCAPE"
+        command = ".output gearwindow.gearbrowser:endDrag 1"
+        is-disabled = false
+    elem
+        name = "C"
+        command = "take-cover"
+        is-disabled = false
+    elem
+        name = "SHIFT+C"
+        command = "take-cover"
+        is-disabled = false
+    elem
+        name = "X"
+        command = "crouch"
+        is-disabled = false
+    elem
+        name = "SHIFT+X"
+        command = "crouch"
+        is-disabled = false
+    elem
+        name = "V"
+        command = "prone"
+        is-disabled = false
+    elem
+        name = "SHIFT+V"
+        command = "prone"
+        is-disabled = false
+    elem
+        name = "R"
+        command = "reload"
+        is-disabled = false
+    elem
+        name = "SHIFT+R"
+        command = "reload"
+        is-disabled = false
+    elem
+        name = "CTRL+R"
+        command = "eject-clip"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+R"
+        command = "eject-clip"
+        is-disabled = false
+    elem
+        name = "H"
+        command = "draw-or-holster"
+        is-disabled = false
+    elem
+        name = "SHIFT+H"
+        command = "draw-or-holster"
+        is-disabled = false
+    elem
+        name = "I"
+        command = "inventory"
+        is-disabled = false
+    elem
+        name = "SHIFT+I"
+        command = "inventory"
+        is-disabled = false
+    elem
+        name = "1"
+        command = "primary-weapon"
+        is-disabled = false
+    elem
+        name = "SHIFT+1"
+        command = "primary-weapon"
+        is-disabled = false
+    elem
+        name = "2"
+        command = "sidearm"
+        is-disabled = false
+    elem
+        name = "SHIFT+2"
+        command = "sidearm"
+        is-disabled = false
+    elem
+        name = "Any"
+        command = ".winset \"mainwindow.input.text=\""
+        is-disabled = false
+    elem
+        name = "F11"
+        command = ".toggle-titlebar"
+        is-disabled = false
+    elem
+        name = "CTRL"
+        command = ".begin-turning"
+        is-disabled = false
+    elem
+        name = "CTRL+UP"
+        command = ".end-turning"
+        is-disabled = false
+
+	elem 
+		name = "CENTER+REP"
+		command = ".center"
+		is-disabled = false
+	elem 
+		name = "F1"
+		command = ".options"
+		is-disabled = false
+	elem 
+		name = "F2"
+		command = ".screenshot auto"
+		is-disabled = false
+	elem 
+		name = "SHIFT+F2"
+		command = ".screenshot"
+		is-disabled = false
+    elem
+        name = "SPACE"
+        command = ".start-run"
+        is-disabled = false
+    elem
+        name = "SPACE+UP"
+        command = ".stop-run"
+        is-disabled = false
+    elem
+        name = "SHIFT+SPACE"
+        command = ".start-run"
+        is-disabled = false
+    elem
+        name = "SHIFT+SPACE+UP"
+        command = ".stop-run"
+        is-disabled = false
+    elem
+        name = "CTRL+SPACE"
+        command = ".start-run"
+        is-disabled = false
+    elem
+        name = "CTRL+SPACE+UP"
+        command = ".stop-run"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+SPACE"
+        command = ".start-run"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+SPACE+UP"
+        command = ".stop-run"
+        is-disabled = false
+    elem
+        name = "ALT+SPACE"
+        command = ".start-run"
+        is-disabled = false
+    elem
+        name = "ALT+SPACE+UP"
+        command = ".stop-run"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+SPACE"
+        command = ".start-run"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+SPACE+UP"
+        command = ".stop-run"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+SPACE"
+        command = ".start-run"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+SPACE+UP"
+        command = ".stop-run"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+SPACE"
+        command = ".start-run"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+SPACE+UP"
+        command = ".stop-run"
+        is-disabled = false
+    elem
+        name = "SHIFT"
+        command = ".radial-down"
+        is-disabled = false
+    elem
+        name = "SHIFT+UP"
+        command = ".radial-up"
+        is-disabled = false
+    elem
+        name = "W+REP"
+        command = ".north"
+        is-disabled = false
+
+    elem
+        name = "SHIFT+W+REP"
+        command = ".north"
+        is-disabled = false
+
+    elem
+        name = "CTRL+W+REP"
+        command = ".face-direction 1"
+        is-disabled = false
+
+    elem
+        name = "CTRL+SHIFT+W+REP"
+        command = ".face-direction 1"
+        is-disabled = false
+
+    elem
+        name = "A+REP"
+        command = ".west"
+        is-disabled = false
+
+    elem
+        name = "SHIFT+A+REP"
+        command = ".west"
+        is-disabled = false
+
+    elem
+        name = "CTRL+A+REP"
+        command = ".face-direction 8"
+        is-disabled = false
+
+    elem
+        name = "CTRL+SHIFT+A+REP"
+        command = ".face-direction 8"
+        is-disabled = false
+
+    elem
+        name = "S+REP"
+        command = ".south"
+        is-disabled = false
+
+    elem
+        name = "SHIFT+S+REP"
+        command = ".south"
+        is-disabled = false
+
+    elem
+        name = "CTRL+S+REP"
+        command = ".face-direction 2"
+        is-disabled = false
+
+    elem
+        name = "CTRL+SHIFT+S+REP"
+        command = ".face-direction 2"
+        is-disabled = false
+
+    elem
+        name = "D+REP"
+        command = ".east"
+        is-disabled = false
+
+    elem
+        name = "SHIFT+D+REP"
+        command = ".east"
+        is-disabled = false
+
+    elem
+        name = "CTRL+D+REP"
+        command = ".face-direction 4"
+        is-disabled = false
+
+    elem
+        name = "CTRL+SHIFT+D+REP"
+        command = ".face-direction 4"
+        is-disabled = false
+    elem
+        name = "RETURN"
+        command = ".begin-chat"
+        is-disabled = false
+    elem
+        name = "CTRL+NORTH+REP"
+        command = ".shuffle 1 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+NORTH+REP"
+        command = ".shuffle 1 1"
+        is-disabled = false
+    elem
+        name = "CTRL+SOUTH+REP"
+        command = ".shuffle 2 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+SOUTH+REP"
+        command = ".shuffle 2 1"
+        is-disabled = false
+    elem
+        name = "CTRL+EAST+REP"
+        command = ".shuffle 4 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+EAST+REP"
+        command = ".shuffle 4 1"
+        is-disabled = false
+    elem
+        name = "CTRL+WEST+REP"
+        command = ".shuffle 8 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+WEST+REP"
+        command = ".shuffle 8 1"
+        is-disabled = false
+    elem
+        name = "CTRL+NORTHEAST+REP"
+        command = ".shuffle 5 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+NORTHEAST+REP"
+        command = ".shuffle 5 1"
+        is-disabled = false
+    elem
+        name = "CTRL+NORTHWEST+REP"
+        command = ".shuffle 9 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+NORTHWEST+REP"
+        command = ".shuffle 9 1"
+        is-disabled = false
+    elem
+        name = "CTRL+SOUTHEAST+REP"
+        command = ".shuffle 6 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+SOUTHEAST+REP"
+        command = ".shuffle 6 1"
+        is-disabled = false
+    elem
+        name = "CTRL+SOUTHWEST+REP"
+        command = ".shuffle 10 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+SOUTHWEST+REP"
+        command = ".shuffle 10 1"
+        is-disabled = false
+    elem
+        name = "ALT"
+        command = ".winset \"mainwindow.input.text=\""
+        is-disabled = false
+    elem
+        name = "ALT+UP"
+        command = ".winset \"mainwindow.input.text=\""
+        is-disabled = false
+    elem
+        name = "ALT+C"
+        command = "take-cover"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+C"
+        command = "take-cover"
+        is-disabled = false
+    elem
+        name = "ALT+X"
+        command = "crouch"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+X"
+        command = "crouch"
+        is-disabled = false
+    elem
+        name = "ALT+V"
+        command = "prone"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+V"
+        command = "prone"
+        is-disabled = false
+    elem
+        name = "ALT+R"
+        command = "reload"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+R"
+        command = "reload"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+R"
+        command = "eject-clip"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+R"
+        command = "eject-clip"
+        is-disabled = false
+    elem
+        name = "ALT+H"
+        command = "draw-or-holster"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+H"
+        command = "draw-or-holster"
+        is-disabled = false
+    elem
+        name = "ALT+I"
+        command = "inventory"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+I"
+        command = "inventory"
+        is-disabled = false
+    elem
+        name = "ALT+1"
+        command = "primary-weapon"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+1"
+        command = "primary-weapon"
+        is-disabled = false
+    elem
+        name = "ALT+2"
+        command = "sidearm"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+2"
+        command = "sidearm"
+        is-disabled = false
+    elem
+        name = "ALT+CENTER+REP"
+        command = ".center"
+        is-disabled = false
+    elem
+        name = "ALT+W+REP"
+        command = ".north"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+W+REP"
+        command = ".north"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+W+REP"
+        command = ".face-direction 1"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+W+REP"
+        command = ".face-direction 1"
+        is-disabled = false
+    elem
+        name = "ALT+A+REP"
+        command = ".west"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+A+REP"
+        command = ".west"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+A+REP"
+        command = ".face-direction 8"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+A+REP"
+        command = ".face-direction 8"
+        is-disabled = false
+    elem
+        name = "ALT+S+REP"
+        command = ".south"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+S+REP"
+        command = ".south"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+S+REP"
+        command = ".face-direction 2"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+S+REP"
+        command = ".face-direction 2"
+        is-disabled = false
+    elem
+        name = "ALT+D+REP"
+        command = ".east"
+        is-disabled = false
+    elem
+        name = "SHIFT+ALT+D+REP"
+        command = ".east"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+D+REP"
+        command = ".face-direction 4"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+D+REP"
+        command = ".face-direction 4"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+NORTH+REP"
+        command = ".shuffle 1 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+NORTH+REP"
+        command = ".shuffle 1 1"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+SOUTH+REP"
+        command = ".shuffle 2 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+SOUTH+REP"
+        command = ".shuffle 2 1"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+EAST+REP"
+        command = ".shuffle 4 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+EAST+REP"
+        command = ".shuffle 4 1"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+WEST+REP"
+        command = ".shuffle 8 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+WEST+REP"
+        command = ".shuffle 8 1"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+NORTHEAST+REP"
+        command = ".shuffle 5 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+NORTHEAST+REP"
+        command = ".shuffle 5 1"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+NORTHWEST+REP"
+        command = ".shuffle 9 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+NORTHWEST+REP"
+        command = ".shuffle 9 1"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+SOUTHEAST+REP"
+        command = ".shuffle 6 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+SOUTHEAST+REP"
+        command = ".shuffle 6 1"
+        is-disabled = false
+    elem
+        name = "CTRL+ALT+SOUTHWEST+REP"
+        command = ".shuffle 10 0"
+        is-disabled = false
+    elem
+        name = "CTRL+SHIFT+ALT+SOUTHWEST+REP"
+        command = ".shuffle 10 1"
+        is-disabled = false
+
+menu "menu"
+	elem 
+		name = "&Options and Messages...\tF1"
+		command = ".options"
+		category = "&File"
+		is-checked = false
+		can-check = false
+		group = ""
+		is-disabled = false
+		saved-params = "is-checked"
+	elem 
+		name = "&Quick screenshot\tF2"
+		command = ".screenshot auto"
+		category = "&File"
+		is-checked = false
+		can-check = false
+		group = ""
+		is-disabled = false
+		saved-params = "is-checked"
+	elem 
+		name = "&Save screenshot as...\tShift+F2"
+		command = ".screenshot"
+		category = "&File"
+		is-checked = false
+		can-check = false
+		group = ""
+		is-disabled = false
+		saved-params = "is-checked"
+	elem 
+		name = "&Quit"
+		command = ".quit"
+		category = "&File"
+		is-checked = false
+		can-check = false
+		group = ""
+		is-disabled = false
+		saved-params = "is-checked"
+	elem "stretch"
+		name = "&Stretch to fit"
+		command = ".winset \"mapwindow.map.icon-size=0\""
+		category = "Ico&ns"
+		is-checked = true
+		can-check = true
+		group = "size"
+		is-disabled = false
+		saved-params = "is-checked"
+	elem "icon32"
+		name = "&32x32"
+		command = ".winset \"mapwindow.map.icon-size=32\""
+		category = "Ico&ns"
+		is-checked = false
+		can-check = true
+		group = "size"
+		is-disabled = false
+		saved-params = "is-checked"
+	elem "icon16"
+		name = "&16x16"
+		command = ".winset \"mapwindow.map.icon-size=16\""
+		category = "Ico&ns"
+		is-checked = false
+		can-check = true
+		group = "size"
+		is-disabled = false
+		saved-params = "is-checked"
+	elem 
+		name = ""
+		command = ""
+		category = "Ico&ns"
+		is-checked = false
+		can-check = false
+		group = ""
+		is-disabled = false
+		saved-params = "is-checked"
+	elem "textmode"
+		name = "&Text"
+		command = ".winset \"menu.textmode.is-checked=true?mapwindow.map.text-mode=true:mapwindow.map.text-mode=false\""
+		category = "Ico&ns"
+		is-checked = false
+		can-check = true
+		group = ""
+		is-disabled = false
+		saved-params = ""
+
+
+window "mainwindow"
+	elem "mainwindow"
+		type = MAIN
+		pos = 281,0
+		size = 640x460
+		anchor1 = none
+		anchor2 = none
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = true
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = "pos;size;is-minimized;is-maximized"
+		title = "Dream Seeker"
+		titlebar = true
+		statusbar = false
+		can-close = true
+		can-minimize = true
+		can-resize = true
+		is-pane = false
+		is-minimized = false
+		is-maximized = true
+		can-scroll = none
+		icon = ""
+		image = ""
+		image-mode = stretch
+		keep-aspect = false
+		transparent-color = none
+		alpha = 255
+		macro = "macro"
+		menu = "menu"
+		on-close = ""
+	elem "mainvsplit"
+		type = CHILD
+		pos = 0,0
+		size = 320x410
+		anchor1 = 0,0
+		anchor2 = 50,100
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = false
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = ""
+		left = "titlewindow"
+		right = ""
+		is-vert = false
+		splitter = 50
+		show-splitter = false
+		lock = none
+	elem "rightside"
+		type = CHILD
+		pos = 320,0
+		size = 320x410
+		anchor1 = 50,0
+		anchor2 = 100,100
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = false
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = ""
+		left = "rpane"
+		right = ""
+		is-vert = false
+		splitter = 50
+		show-splitter = false
+		lock = none
+	elem "leftside"
+		type = CHILD
+		pos = 0,0
+		size = 360x410
+		anchor1 = 0,0
+		anchor2 = 0,100
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = none
+		is-visible = false
+		is-disabled = false
+		is-transparent = false
+		is-default = false
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = ""
+		left = "gearwindow"
+		right = ""
+		is-vert = false
+		splitter = 50
+		show-splitter = false
+		lock = none
+	elem "input"
+		type = INPUT
+		pos = 3,417
+		size = 517x20
+		anchor1 = 0,100
+		anchor2 = 100,100
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = #d3b5b5
+		is-visible = false
+		is-disabled = true
+		is-transparent = false
+		is-default = true
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = ""
+		command = ""
+		multi-line = false
+		is-password = false
+		no-command = false
+	elem "linepane"
+		type = CHILD
+		pos = 0,410
+		size = 640x30
+		anchor1 = 0,100
+		anchor2 = 100,100
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = false
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = ""
+		left = "linewindow"
+		right = ""
+		is-vert = false
+		splitter = 50
+		show-splitter = false
+		lock = none
+	elem "statuspane"
+		type = CHILD
+		pos = 0,440
+		size = 640x20
+		anchor1 = 0,100
+		anchor2 = 100,100
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = false
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = ""
+		left = "statuswindow"
+		right = ""
+		is-vert = false
+		splitter = 50
+		show-splitter = false
+		lock = none
+	elem "startcover"
+		type = MAP
+		pos = 0,0
+		size = 640x460
+		anchor1 = 0,0
+		anchor2 = 100,100
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = #020308
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = false
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = ""
+		icon-size = 0
+		text-mode = false
+
+window "mapwindow"
+	elem "mapwindow"
+		type = MAIN
+		pos = none
+		size = 640x480
+		anchor1 = none
+		anchor2 = none
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = false
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = "pos;size;is-minimized;is-maximized"
+		title = ""
+		titlebar = false
+		statusbar = false
+		can-close = false
+		can-minimize = false
+		can-resize = false
+		is-pane = true
+		is-minimized = false
+		is-maximized = false
+		can-scroll = none
+		icon = ""
+		image = ""
+		image-mode = stretch
+		keep-aspect = false
+		transparent-color = none
+		alpha = 255
+		macro = ""
+		menu = ""
+		on-close = ""
+		on-status = ".output statusbrowser:setStatus [[* as params]]"
+	elem "map"
+		type = MAP
+		pos = 0,0
+		size = 0x0
+		anchor1 = 0,0
+		anchor2 = 100,100
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = true
+		border = none
+		drop-zone = true
+		right-click = false
+		saved-params = "icon-size"
+		icon-size = 0
+		text-mode = false
+		on-show = ".winset\"mainwindow.mainvsplit.left=mapwindow\""
+		on-hide = ".winset\"mainwindow.mainvsplit.left=titlewindow\""
+
+window "titlewindow"
+	elem "titlewindow"
+		type = MAIN
+		pos = none
+		size = 640x480
+		anchor1 = none
+		anchor2 = none
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = #020308
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = false
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = "pos;size;is-minimized;is-maximized"
+		title = ""
+		titlebar = false
+		statusbar = false
+		can-close = false
+		can-minimize = false
+		can-resize = false
+		is-pane = true
+		is-minimized = false
+		is-maximized = false
+		can-scroll = none
+		icon = ""
+		image = ""
+		image-mode = stretch
+		keep-aspect = false
+		transparent-color = none
+		alpha = 255
+		macro = ""
+		menu = ""
+		on-close = ""
+	elem "titlebrowser"
+		type = BROWSER
+		pos = 0,0
+		size = 680x520
+		anchor1 = 0,0
+		anchor2 = 100,100
+		background-color = #020308
+		is-visible = true
+		is-disabled = false
+		is-default = false
+		border = none
+		saved-params = ""
+		show-history = false
+		show-url = false
+		auto-format = false
+		use-title = false
+
+window "outputwindow"
+	elem "outputwindow"
+		type = MAIN
+		pos = none
+		size = 640x480
+		anchor1 = none
+		anchor2 = none
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = false
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = "pos;size;is-minimized;is-maximized"
+		title = ""
+		titlebar = false
+		statusbar = false
+		can-close = false
+		can-minimize = false
+		can-resize = false
+		is-pane = true
+		is-minimized = false
+		is-maximized = false
+		can-scroll = none
+		icon = ""
+		image = ""
+		image-mode = stretch
+		keep-aspect = false
+		transparent-color = none
+		alpha = 255
+		macro = ""
+		menu = ""
+		on-close = ""
+	elem "output"
+		type = OUTPUT
+		pos = 0,0
+		size = 0x0
+		anchor1 = 0,0
+		anchor2 = 100,100
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = #ffffff
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = true
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = "max-lines"
+		link-color = #0000ff
+		visited-color = #ff00ff
+		style = ".system {color:#ff0000;}"
+		enable-http-images = false
+		max-lines = 1000
+		image = ""
+	elem "chatbrowser"
+		type = BROWSER
+		pos = 0,0
+		size = 680x520
+		anchor1 = 0,0
+		anchor2 = 100,100
+		background-color = none
+		is-visible = false
+		is-disabled = true
+		is-default = false
+		border = none
+		saved-params = ""
+		show-history = false
+		show-url = false
+		auto-format = false
+		use-title = false
+
+window "rpane"
+	elem "rpane"
+		type = MAIN
+		pos = none
+		size = 640x480
+		anchor1 = none
+		anchor2 = none
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = false
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = "pos;size;is-minimized;is-maximized"
+		title = ""
+		titlebar = true
+		statusbar = true
+		can-close = true
+		can-minimize = true
+		can-resize = true
+		is-pane = true
+		is-minimized = false
+		is-maximized = false
+		can-scroll = none
+		icon = ""
+		image = ""
+		image-mode = stretch
+		keep-aspect = false
+		transparent-color = none
+		alpha = 255
+		macro = ""
+		menu = ""
+		on-close = ""
+	elem "rpanewindow"
+		type = CHILD
+		pos = 0,0
+		size = 640x240
+		anchor1 = 0,0
+		anchor2 = 100,50
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = false
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = ""
+		left = "panelwindow"
+		right = ""
+		is-vert = false
+		splitter = 50
+		show-splitter = false
+		lock = none
+	elem "chatpane"
+		type = CHILD
+		pos = 0,240
+		size = 640x240
+		anchor1 = 0,50
+		anchor2 = 100,100
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = false
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = ""
+		left = "outputwindow"
+		right = ""
+		is-vert = false
+		splitter = 50
+		show-splitter = false
+		lock = none
+
+window "panelwindow"
+	elem "panelwindow"
+		type = MAIN
+		pos = none
+		size = 640x480
+		anchor1 = none
+		anchor2 = none
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = false
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = "pos;size;is-minimized;is-maximized"
+		title = ""
+		titlebar = false
+		statusbar = false
+		can-close = false
+		can-minimize = false
+		can-resize = false
+		is-pane = true
+		is-minimized = false
+		is-maximized = false
+		can-scroll = none
+		icon = ""
+		image = ""
+		image-mode = stretch
+		keep-aspect = false
+		transparent-color = none
+		alpha = 255
+		macro = ""
+		menu = ""
+		on-close = ""
+	elem "panelbrowser"
+		type = BROWSER
+		pos = 0,0
+		size = 680x520
+		anchor1 = 0,0
+		anchor2 = 100,100
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-default = false
+		border = none
+		saved-params = ""
+		show-history = false
+		show-url = false
+		auto-format = false
+		use-title = false
+
+window "gearwindow"
+	elem "gearwindow"
+		type = MAIN
+		pos = none
+		size = 640x480
+		anchor1 = none
+		anchor2 = none
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = false
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = "pos;size;is-minimized;is-maximized"
+		title = ""
+		titlebar = false
+		statusbar = false
+		can-close = false
+		can-minimize = false
+		can-resize = false
+		is-pane = true
+		is-minimized = false
+		is-maximized = false
+		can-scroll = none
+		icon = ""
+		image = ""
+		image-mode = stretch
+		keep-aspect = false
+		transparent-color = none
+		alpha = 255
+		macro = ""
+		menu = ""
+		on-close = ""
+	elem "gearbrowser"
+		type = BROWSER
+		pos = 0,0
+		size = 680x520
+		anchor1 = 0,0
+		anchor2 = 100,100
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-default = false
+		border = none
+		saved-params = ""
+		show-history = false
+		show-url = false
+		auto-format = false
+		use-title = false
+
+window "dragwindow"
+	elem "dragwindow"
+		type = MAIN
+		pos = -9000,-9000
+		size = 32x32
+		anchor1 = none
+		anchor2 = none
+		background-color = #010203
+		is-visible = true
+		border = none
+		saved-params = ""
+		title = "Item"
+		titlebar = false
+		statusbar = false
+		can-close = false
+		can-minimize = false
+		can-resize = false
+		is-pane = false
+		transparent-color = #010203
+		alpha = 0
+	elem "picture"
+		type = LABEL
+		pos = 0,0
+		size = 32x32
+		anchor1 = 0,0
+		anchor2 = 100,100
+		background-color = #010203
+		is-visible = true
+		border = none
+		saved-params = ""
+		text = ""
+		image-mode = stretch
+
+window "linewindow"
+	elem "linewindow"
+		type = MAIN
+		pos = none
+		size = 640x30
+		anchor1 = none
+		anchor2 = none
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = false
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = "pos;size;is-minimized;is-maximized"
+		title = ""
+		titlebar = false
+		statusbar = false
+		can-close = false
+		can-minimize = false
+		can-resize = false
+		is-pane = true
+		is-minimized = false
+		is-maximized = false
+		can-scroll = none
+		icon = ""
+		image = ""
+		image-mode = stretch
+		keep-aspect = false
+		transparent-color = none
+		alpha = 255
+		macro = ""
+		menu = ""
+		on-close = ""
+	elem "linebrowser"
+		type = BROWSER
+		pos = 0,0
+		size = 680x70
+		anchor1 = 0,0
+		anchor2 = 100,100
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-default = false
+		border = none
+		saved-params = ""
+		show-history = false
+		show-url = false
+		auto-format = false
+		use-title = false
+
+window "statuswindow"
+	elem "statuswindow"
+		type = MAIN
+		pos = none
+		size = 640x20
+		anchor1 = none
+		anchor2 = none
+		font-family = ""
+		font-size = 0
+		font-style = ""
+		text-color = #000000
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-transparent = false
+		is-default = false
+		border = none
+		drop-zone = false
+		right-click = false
+		saved-params = "pos;size;is-minimized;is-maximized"
+		title = ""
+		titlebar = false
+		statusbar = false
+		can-close = false
+		can-minimize = false
+		can-resize = false
+		is-pane = true
+		is-minimized = false
+		is-maximized = false
+		can-scroll = none
+		icon = ""
+		image = ""
+		image-mode = stretch
+		keep-aspect = false
+		transparent-color = none
+		alpha = 255
+		macro = ""
+		menu = ""
+		on-close = ""
+	elem "statusbrowser"
+		type = BROWSER
+		pos = 0,0
+		size = 680x60
+		anchor1 = 0,0
+		anchor2 = 100,100
+		background-color = none
+		is-visible = true
+		is-disabled = false
+		is-default = false
+		border = none
+		saved-params = ""
+		show-history = false
+		show-url = false
+		auto-format = false
+		use-title = false
+

@@ -1,0 +1,222 @@
+<style>
+/* The five characters of a player, see CharacterSlots.dm. Added to the pages that fill the
+   game window (TitleScreen.html and DepartureMovie.html). Data chips: a
+   thick plate of glowing glass with a round window in its middle, held by a metal grip. They
+   stick in readers at the left edge of the panel, and together they are as high as it. --u is one pixel of the drawing. In a low
+   window it shrinks, so that an open chip never reaches the vote at the bottom. */
+#slots{--u:max(.4px,min(clamp(.72px,var(--panel_height,50)*1cqh/452,1.15px),(100cqh - max(270px,48cqh))/406));--text:max(10.5px,12.5*var(--u));--high:calc(6.9*var(--text) + 44*var(--u));--more:calc((var(--high) - 76*var(--u))/2);position:absolute;z-index:40;right:0;top:0;width:max(430*var(--u),362px);padding-top:calc(var(--more) + 3*var(--u));color:var(--standard);font-family:var(--font),Arial,sans-serif;pointer-events:none;visibility:hidden;transition:visibility 0s .5s}
+#slots.shown{visibility:visible;transition:none}
+/* The line of light at the edge, where every chip has its reader. */
+#slots::after{content:"";position:absolute;right:0;top:0;bottom:0;width:calc(2*var(--u));background:linear-gradient(transparent,var(--hot) 6%,var(--hot) 94%,transparent);box-shadow:0 0 calc(12*var(--u)) var(--glow);opacity:0;transition:opacity .4s}
+#slots.shown::after{opacity:.9}
+.stick{position:relative;margin:0 0 calc(10*var(--u)) auto;width:calc(172*var(--u));height:calc(76*var(--u));transform:translateX(110%);opacity:0;transition:transform .4s cubic-bezier(.3,0,.2,1),opacity .3s,width .3s cubic-bezier(.3,0,.2,1),height .3s cubic-bezier(.3,0,.2,1),filter .3s,translate .45s cubic-bezier(.45,0,.15,1),margin .3s cubic-bezier(.3,0,.2,1);filter:drop-shadow(0 0 calc(3*var(--u)) var(--haze));pointer-events:none}
+.shown .stick{transform:none;opacity:1;pointer-events:auto}
+.stick:nth-child(2){transition-delay:.05s,.05s,0s,0s,0s,0s,0s}.stick:nth-child(3){transition-delay:.1s,.1s,0s,0s,0s,0s,0s}.stick:nth-child(4){transition-delay:.15s,.15s,0s,0s,0s,0s,0s}.stick:nth-child(5){transition-delay:.2s,.2s,0s,0s,0s,0s,0s}
+.stick:hover{filter:drop-shadow(0 0 calc(6*var(--u)) var(--glow))}
+.stick.chosen{filter:drop-shadow(0 0 calc(5*var(--u)) var(--hot)) drop-shadow(0 0 calc(16*var(--u)) var(--accent))}
+/* Below the mouse, a chip that is not selected is pulled out a little. */
+.stick:not(.chosen):is(:hover,.open){translate:calc(-8*var(--u));transition-duration:.4s,.3s,.3s,.3s,.3s,.2s,.3s}
+.stick:not(.chosen):is(:hover,.open) .reader{translate:calc(8*var(--u));transition-duration:.2s}
+/* The selected chip is pushed into its reader until the contacts are inside the panel. The
+   reader stays where it is and flashes when the chip arrives. */
+.stick.chosen{translate:calc(20*var(--u))}
+.reader{transition:translate .45s cubic-bezier(.45,0,.15,1)}
+.chosen .reader{translate:calc(-20*var(--u));animation:slot_in .5s .36s}
+@keyframes slot_in{30%{filter:brightness(2.2);box-shadow:0 0 calc(26*var(--u)) calc(3*var(--u)) var(--hot)}}
+/* An open chip gets higher to both sides, a little over its neighbors. So its window stays in
+   front of the reader, and the others stay where the mouse expects them. */
+.stick.open{z-index:1;width:max(418*var(--u),350px);height:var(--high);margin-top:calc(-1*var(--more));margin-bottom:calc(10*var(--u) - var(--more))}
+/* The glass plate. The element is its thick, polished edge, the frosted face lies inside. */
+.shell,.shell::before,.shell::after{clip-path:polygon(calc(4*var(--u)) calc(11*var(--u)),calc(14*var(--u)) 0,calc(100% - 13*var(--u)) 0,100% calc(13*var(--u)),100% calc(100% - 13*var(--u)),calc(100% - 13*var(--u)) 100%,calc(14*var(--u)) 100%,calc(4*var(--u)) calc(100% - 10*var(--u)))}
+.shell{position:absolute;left:0;right:calc(3*var(--u));top:0;bottom:0;background:linear-gradient(100deg,var(--accent) 20%,var(--bold) 52%,var(--hot) 66%,var(--accent) 84%,var(--hot));opacity:.85;transition:opacity .3s}
+.shell::before{content:"";position:absolute;inset:calc(1.1*var(--u));background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 70%,#000),color-mix(in srgb,var(--accent) 45%,#000))}
+.shell::after{content:"";position:absolute;inset:calc(3.2*var(--u));background:linear-gradient(112deg,transparent 40%,rgba(255,255,255,.13) 58%,transparent 72%),repeating-linear-gradient(0deg,rgba(0,0,0,.1) 0 1px,transparent 1px 3px),radial-gradient(90% 130% at 100% 0,color-mix(in srgb,var(--hot) 42%,transparent),transparent 70%),linear-gradient(165deg,color-mix(in srgb,var(--accent) 62%,var(--shell)),color-mix(in srgb,var(--accent) 26%,var(--shell)))}
+.stick:not(.full) .shell{opacity:.55}
+.stick:hover .shell,.open .shell,.chosen .shell{opacity:1}
+.chosen .shell{background:var(--hot)}
+.chosen .shell::before{background:linear-gradient(180deg,var(--hot),var(--accent))}
+.chosen .shell::after{background:linear-gradient(112deg,transparent 40%,rgba(255,255,255,.26) 58%,transparent 72%),repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 3px),radial-gradient(90% 130% at 100% 0,color-mix(in srgb,var(--hot) 85%,transparent),transparent 75%),linear-gradient(165deg,var(--accent),color-mix(in srgb,var(--accent) 62%,var(--shell)))}
+/* The grip where a hand holds the chip, smooth and white like a datapad: a white body, a dark
+   plate with keys on the side of the glass and a dark inlay on the left. They grow with the
+   chip, only the small parts keep their size. */
+.grip{--white:color-mix(in srgb,var(--standard) 7%,#eceaf6);--slate:#34324a;--edge:#15131f;position:absolute;left:0;top:calc(14*var(--u));bottom:calc(-3*var(--u));width:calc(58*var(--u));filter:brightness(.92);transition:filter .3s}
+.grip div{position:absolute;inset:0;filter:drop-shadow(0 calc(.5*var(--u)) calc(.5*var(--u)) rgba(10,8,20,.75)) drop-shadow(calc(.5*var(--u)) 0 calc(.4*var(--u)) rgba(10,8,20,.6))}
+.grip i{position:absolute;inset:0;background:linear-gradient(145deg,#fff,transparent 22% 40%,rgba(255,255,255,.95) 52%,transparent 64%),linear-gradient(180deg,var(--white),color-mix(in srgb,var(--white) 78%,#6f6a96))}
+.grip .side i,.grip .cover i{background:linear-gradient(145deg,rgba(255,255,255,.2),transparent 40% 48%,rgba(255,255,255,.16) 58%,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--slate) 88%,#fff),var(--slate))}
+.grip .body i{clip-path:polygon(calc(5.5*var(--u)) 0,calc(15*var(--u)) 0,calc(16.6*var(--u)) calc(.6*var(--u)),calc(38.4*var(--u)) calc(16*var(--u)),calc(39.5*var(--u)) calc(18*var(--u)),calc(39.5*var(--u)) calc(28*var(--u)),calc(27*var(--u)) calc(35.5*var(--u)),calc(27*var(--u)) calc(100% - 11*var(--u)),calc(18*var(--u)) calc(100% - 5.5*var(--u)),calc(18*var(--u)) 100%,calc(5.5*var(--u)) 100%,calc(3.4*var(--u)) calc(100% - .5*var(--u)),calc(1.8*var(--u)) calc(100% - 1.8*var(--u)),calc(1*var(--u)) calc(100% - 4.5*var(--u)),calc(1*var(--u)) calc(4.5*var(--u)),calc(1.8*var(--u)) calc(1.8*var(--u)),calc(3.4*var(--u)) calc(.5*var(--u)))}
+.grip .side i{clip-path:polygon(calc(39.5*var(--u)) calc(29.8*var(--u)),calc(39.5*var(--u)) calc(100% - 19*var(--u)),calc(54.6*var(--u)) calc(100% - 9*var(--u)),calc(55.8*var(--u)) calc(100% - 7*var(--u)),calc(55.8*var(--u)) calc(100% - 2*var(--u)),calc(55*var(--u)) calc(100% - .6*var(--u)),calc(53.6*var(--u)) 100%,calc(19.4*var(--u)) 100%,calc(19.4*var(--u)) calc(100% - 4.8*var(--u)),calc(28.4*var(--u)) calc(100% - 10.3*var(--u)),calc(28.4*var(--u)) calc(36.4*var(--u)))}
+.grip .cover i{clip-path:polygon(calc(1*var(--u)) calc(19*var(--u)),calc(4*var(--u)) calc(19*var(--u)),calc(6.5*var(--u)) calc(21.5*var(--u)),calc(6.5*var(--u)) calc(100% - 21.5*var(--u)),calc(4*var(--u)) calc(100% - 19*var(--u)),calc(1*var(--u)) calc(100% - 19*var(--u)))}
+.grip svg{position:absolute;left:0;width:calc(58*var(--u));height:calc(40*var(--u));overflow:visible}
+.grip .high{top:0}.grip .low{bottom:0}
+.grip .dark{fill:var(--slate)}.grip .key{fill:var(--white)}.grip .light{fill:var(--hot);filter:drop-shadow(0 0 1px var(--hot))}
+.stick:not(.full) .grip{filter:brightness(.62)}
+.stick:hover .grip{filter:none}
+.chosen .grip,.stick.chosen:hover .grip{filter:brightness(1.03)}
+/* The contacts at the end of the chip, and the reader that holds it. */
+.pads{position:absolute;right:calc(7*var(--u));top:calc(50% - 20.5*var(--u));width:calc(11*var(--u));height:calc(41*var(--u));background:repeating-linear-gradient(180deg,var(--hot) 0 calc(5*var(--u)),transparent calc(5*var(--u)) calc(9*var(--u)));opacity:.75}
+.reader{position:absolute;right:0;top:calc(50% - 24*var(--u));width:calc(7*var(--u));height:calc(48*var(--u));border-radius:calc(3*var(--u)) 0 0 calc(3*var(--u));background:linear-gradient(90deg,var(--hot),color-mix(in srgb,var(--accent) 80%,var(--shell)));box-shadow:0 0 calc(8*var(--u)) var(--glow)}
+.chosen .pads{background:repeating-linear-gradient(180deg,var(--bold) 0 calc(5*var(--u)),transparent calc(5*var(--u)) calc(9*var(--u)));opacity:1}
+.chosen .reader{background:linear-gradient(90deg,var(--bold),var(--hot));box-shadow:0 0 calc(12*var(--u)) var(--hot)}
+/* Traces between the window and the contacts. Data runs along those of the selected chip. */
+.traces{position:absolute;right:0;top:calc(50% - 38*var(--u));width:calc(172*var(--u));height:calc(76*var(--u));fill:none;stroke:var(--hot);stroke-width:1.1;opacity:.55;pointer-events:none;overflow:visible}
+.traces .run{stroke:none}
+.traces .print{fill:var(--hot);stroke:none;opacity:.75}
+.chosen .traces{opacity:.95}
+.chosen .traces .run{stroke:var(--bold);stroke-width:1.8;stroke-dasharray:9 60;animation:slot_run 2.4s linear infinite;filter:drop-shadow(0 0 2px var(--bold))}
+@keyframes slot_run{from{stroke-dashoffset:69}to{stroke-dashoffset:0}}
+/* What is printed on the grip. */
+.mark{position:absolute;left:calc(11*var(--u));bottom:calc(9*var(--u));font-size:calc(6.6*var(--u));line-height:1;color:#34324a;writing-mode:vertical-rl}
+.mark b{display:inline;font-size:1.7em;font-weight:700;letter-spacing:.02em;line-height:1}
+/* The socket of the window: a ring of short pieces that lights up. */
+.ring{position:absolute;right:calc(52*var(--u));top:calc(50% - 32*var(--u));width:calc(64*var(--u));height:calc(64*var(--u));border-radius:50%;background:repeating-conic-gradient(from 4deg,var(--hot) 0 22deg,transparent 22deg 30deg);mask:radial-gradient(circle,transparent calc(29.3*var(--u)),#000 calc(29.8*var(--u)));opacity:.6}
+.chosen .ring{background:repeating-conic-gradient(from 4deg,var(--bold) 0 22deg,transparent 22deg 30deg);opacity:1}
+/* The round window with the head. */
+.hole{position:absolute;right:calc(57*var(--u));top:calc(50% - 27*var(--u));width:calc(54*var(--u));height:calc(54*var(--u));border-radius:50%;overflow:hidden;border:calc(1.5*var(--u)) solid color-mix(in srgb,var(--hot) 70%,var(--shell));background:radial-gradient(circle,color-mix(in srgb,var(--shell) 40%,#000) 55%,color-mix(in srgb,var(--accent) 40%,#000));transition:border-color .3s,box-shadow .3s}
+.full .hole{background:radial-gradient(circle at 50% 100%,color-mix(in srgb,var(--accent) 70%,#000),color-mix(in srgb,var(--shell) 50%,#000) 75%)}
+.stick:hover .hole{border-color:var(--hot)}
+.chosen .hole{border-color:var(--bold)}
+.hole img{position:absolute;left:50%;top:calc(3*var(--u));width:calc(32*var(--size)*var(--u));height:calc(32*var(--size)*var(--u));margin-left:calc(-16*var(--size)*var(--u));image-rendering:pixelated;pointer-events:none}
+.hole::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+/* A plus appears in an empty window below the mouse. */
+.hole::before{content:"";position:absolute;inset:32%;opacity:0;background:linear-gradient(var(--hot),var(--hot)) 50%/2px 100% no-repeat,linear-gradient(var(--hot),var(--hot)) 50%/100% 2px no-repeat;transition:opacity .2s}
+.stick:not(.full):hover .hole::before,.stick:not(.full):focus-within .hole::before{opacity:1}
+/* The whole stick is a button below its contents. It reaches to the edge of the panel even
+   while the chip is pulled out, or the chip would slip away from a mouse at that edge. */
+#slots .press,#slots .press:hover,#slots .press:active{position:absolute;inset:0;width:calc(100% + 8*var(--u));height:100%;padding:0;border:0;background:none;box-shadow:none;filter:none}
+.shell,.grip,.pads,.reader,.mark,.ring,.hole,.about{pointer-events:none}
+/* What the open stick tells. */
+.about{position:absolute;left:calc(64*var(--u));top:calc(11*var(--u));right:calc(127*var(--u));bottom:calc(11*var(--u));display:flex;flex-direction:column;opacity:0;visibility:hidden;font-size:var(--text);line-height:1.3;transition:opacity .15s}
+.open .about{opacity:1;visibility:visible;transition:opacity .25s .2s}
+.about h3{margin:0 0 calc(3*var(--u));font-size:1.2em;font-weight:700;color:var(--bold);text-shadow:0 0 8px var(--glow)}
+.about h3,.about p{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.about p{margin:0}
+.about small{display:inline-block;width:9.4em;font-size:.76em;letter-spacing:.06em;opacity:.8}
+.about .ask{white-space:normal}
+.about div{display:flex;gap:calc(8*var(--u));margin-top:auto}
+.about button{flex:1;padding:calc(3*var(--u)) 0;font:inherit;pointer-events:auto}
+.chosen .about button{background:color-mix(in srgb,var(--shell) 72%,transparent)}
+.chosen .about button:hover{background:color-mix(in srgb,var(--shell) 45%,var(--accent))}
+.calm .stick,.calm #slots *{transition:none;animation:none}
+/* Server Mode makes room. */
+.slots #host{right:auto;left:14px}
+</style>
+<div id="slots"></div>
+<svg width="0" height="0" style="position:absolute"><defs id="tones"></defs></svg>
+<script>
+(function(){
+  var COUNT=5,box=document.getElementById('slots'),state=null,open=0,asks=0,timer=0;
+  function send(action,number){location.href='byond://?src=__CLIENT_REF__;slot='+action+';number='+number;}
+  function add(parent,tag,kind,text){
+    var part=document.createElement(tag);
+    if(tag==='button') part.type='button';
+    if(kind) part.className=kind;
+    if(text) part.textContent=text;
+    parent.appendChild(part);
+    return part;
+  }
+  // Drawn for a closed chip, its right end is at 180. The middle of the window is at 96,38.
+  var lines=['M123 24L131 20H162','M127 31L130 29H162','M128 38H162','M127 45L130 47H162','M123 52L131 56H162'];
+  var traces='<svg class="traces" viewBox="8 0 172 76"><path d="'+lines.join('')+'"/><path class="print" d="M133 7h6l-5 6h-6zM143 7h6l-5 6h-6zM153 7h6l-5 6h-6zM131 64h22v1.6h-22zM131 67.5h14v1.6h-14z"/><path class="run" d="'+lines.join('')+'"/></svg>';
+  var grip='<div class="body"><i></i></div><div class="side"><i></i></div><div class="cover"><i></i></div>'
+    +'<svg class="high" viewBox="0 0 58 40"><g transform="rotate(35 26 14.500)"><rect class="dark" x="20.500" y="12.600" width="12" height="3.600" rx="1.800"/><rect class="light" x="21.700" y="13.700" width="9.600" height="1.400" rx=".7"/></g><path class="dark" d="M8 5h6v1h-6zM8 7.200h3.500v1h-3.500z"/></svg>'
+    +'<svg class="low" viewBox="0 0 58 40"><g class="key"><rect x="24.500" y="33.400" width="4.600" height="3.600" rx=".8"/><rect x="30.300" y="33.400" width="4.600" height="3.600" rx=".8"/><rect x="36.100" y="33.400" width="4.600" height="3.600" rx=".8"/><rect x="41.900" y="33.400" width="4.600" height="3.600" rx=".8"/></g><rect class="light" x="48.500" y="33.400" width="4.200" height="3.600" rx=".8"/></svg>';
+  var sticks=[];
+  for(var i=1;i<=COUNT;i++) (function(number){
+    var stick=add(box,'div','stick'),press=add(stick,'button','press'),mark;
+    // All placed from the right, so nothing moves when the chip grows to the left.
+    ['shell','grip','pads','reader','ring'].forEach(function(kind){add(stick,'div',kind);});
+    stick.insertAdjacentHTML('beforeend',traces);
+    stick.querySelector('.grip').innerHTML=grip;
+    mark=add(stick,'div','mark','\u2039\u2039\u2039');
+    add(mark,'b','','0'+number);
+    // The chip below the mouse tells about its character. A click selects it.
+    press.onclick=function(){
+      if(!state) return;
+      asks=0;
+      if(!state.sticks[number-1]) send('new',number);
+      else if(number!==state.selected&&!state.is_locked){
+        state.selected=number;
+        send('select',number);
+      }
+      show();
+    };
+    stick.onmouseenter=function(){look(number,80);};
+    stick.onmouseleave=function(){look(0,150);};
+    press.onfocus=function(){if(press.matches(':focus-visible')) look(number,0);};
+    sticks.push({box:stick,press:press,hole:add(stick,'div','hole'),about:add(stick,'div','about'),look:''});
+  })(i);
+  // Waits a moment, so nothing opens while the mouse only passes by.
+  function look(number,wait){
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      if(!state||open===number) return;
+      open=number;asks=0;
+      show();
+    },wait);
+  }
+  function show(){
+    box.className=state.is_shown?'shown':'';
+    document.documentElement.classList.toggle('slots',!!state.is_shown);
+    sticks.forEach(function(stick,i){
+      var one=state.sticks[i],number=i+1;
+      stick.box.className='stick'+(one?' full':'')+(number===state.selected?' chosen':'')+(one&&open===number?' open':'');
+      stick.press.setAttribute('aria-label',one?one.name||'Unnamed':'New character');
+      stick.press.tabIndex=state.is_shown?0:-1;
+      // Only when something changed, so nothing flickers.
+      var now=JSON.stringify([one,asks===number]);
+      if(now===stick.look) return;
+      stick.look=now;
+      showHead(stick.hole,one&&one.head,number);
+      showAbout(stick.about,one,number);
+    });
+  }
+  function showHead(hole,head,number){
+    var tones=document.getElementById('tones');
+    hole.textContent='';
+    tones.querySelectorAll('[data-slot="'+number+'"]').forEach(function(old){old.remove();});
+    if(!head) return;
+    hole.style.setProperty('--size',head.size);
+    head.layers.forEach(function(layer,i){
+      var image=add(hole,'img'),m=layer.matrix;
+      image.alt='';image.draggable=false;image.src=layer.file;
+      if(!m) return;
+      // The same numbers as in the game, turned from columns into rows.
+      var id='head'+number+'_'+i,filter=document.createElementNS('http://www.w3.org/2000/svg','filter');
+      filter.id=id;filter.dataset.slot=number;filter.setAttribute('color-interpolation-filters','sRGB');
+      filter.innerHTML='<feColorMatrix values="'+[0,1,2].map(function(k){return [m[k],m[k+3],m[k+6],0,m[k+9]].join(' ');}).join(' ')+' 0 0 0 1 0"/>';
+      tones.appendChild(filter);
+      image.style.filter='url(#'+id+')';
+    });
+  }
+  function showAbout(about,one,number){
+    about.textContent='';
+    if(!one) return;
+    var name=one.name||'Unnamed',row;
+    function button(text,work){add(row,'button','',text).onclick=work;}
+    add(about,'h3','',name);
+    if(asks===number){
+      add(about,'p','ask','Delete for good? Skills and Competency are lost too.');
+      row=add(about,'div');
+      button('Delete',function(){asks=0;show();send('delete',number);});
+      button('Keep',function(){asks=0;show();});
+      return;
+    }
+    [['RACE',one.race],['CLASS',one['class']],['BACKGROUND',one.background]].forEach(function(line){
+      var p=add(about,'p');
+      add(p,'small','',line[0]);
+      p.appendChild(document.createTextNode(line[1]));
+    });
+    row=add(about,'div');
+    button('Edit',function(){send('edit',number);});
+    button('Delete',function(){asks=number;show();});
+  }
+  window.setSlots=function(json){
+    state=JSON.parse(json);
+    if(!state.is_shown) open=0;
+    if(open!==asks||state.is_locked) asks=0;
+    show();
+  };
+  // From Divider.dm: how much of the height the panel has.
+  window.setDividers=function(side,level){document.documentElement.style.setProperty('--panel_height',parseFloat(level));};
+})();
+</script>

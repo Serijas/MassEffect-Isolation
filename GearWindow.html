@@ -1,0 +1,858 @@
+<!doctype html>
+<html lang="en" class="hud" data-rest="always"><head><meta charset="utf-8"><title>Gear</title>
+<style>
+__THEME_CSS__
+__HOLO_CSS__
+/* The panel at the left of the map, filled by Inventory.dm. All sizes are in rem, so
+   the whole panel grows with the menu font size. WIDE and SLIM below are its widths. */
+html{font-size:clamp(9px,calc(var(--menu_size)*.857),17px)}
+html,body{height:100%}
+body{margin:0;padding:.8rem 1rem 1rem .8rem;display:flex;flex-direction:column;gap:.8rem;overflow:hidden;color:var(--standard);font-family:var(--font),Arial,sans-serif;font-size:1rem;letter-spacing:.02em;border-right:2px solid var(--border);user-select:none;-webkit-user-select:none;--cell:3.1rem}
+.pane{position:relative;padding:1rem 1.15rem}
+h3{margin:0 0 .6rem;font-size:.92rem;font-weight:500;letter-spacing:.16em;color:var(--hot);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:.6rem;text-shadow:0 0 8px var(--glow)}
+h3 small{font-size:.86rem;letter-spacing:.06em;color:var(--italic);font-weight:400;text-shadow:none}
+h3 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+img{image-rendering:pixelated;display:block;pointer-events:none;flex:none}
+button{font:inherit}
+#toggle,#open{padding:0 .5rem;height:1.7rem;font-size:1rem;line-height:1;margin:-.3rem -.3rem -.3rem 0}
+/* ---- worn */
+#worn{display:grid;gap:.5rem;grid-template-columns:1fr 9rem 1fr;grid-template-rows:auto repeat(4,4.25rem) 4.7rem;flex:none}
+#worn h3{grid-column:1/-1;margin:0}
+#aim{flex:1;text-align:right;letter-spacing:.04em}
+.slot{position:relative;padding-top:.8rem;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);background:color-mix(in srgb,var(--shell) 60%,transparent);box-shadow:inset 0 0 12px var(--haze);border-radius:2px;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
+.slot::before{content:attr(data-name);position:absolute;left:.45rem;top:.3rem;font-size:.75rem;letter-spacing:.08em;color:var(--italic);opacity:.85;text-transform:uppercase}
+.slot.empty{border-style:dashed;box-shadow:none}
+.slot.empty::before{opacity:.6}
+/* What is in the hand, not only worn. */
+.slot.held{border:1px solid var(--bold);background:color-mix(in srgb,var(--accent) 34%,transparent);box-shadow:inset 0 0 20px var(--glow),0 0 12px var(--glow)}
+.slot.primary.held::after,.grid .held::after{content:"In hand";position:absolute;right:.45rem;top:.3rem;font-size:.75rem;letter-spacing:.06em;color:var(--bold);text-transform:uppercase;text-shadow:0 0 6px var(--glow);pointer-events:none}
+/* The small slots have no room for both names. */
+.slot.held:not(.primary)::before{content:"In hand";color:var(--bold);opacity:1;text-shadow:0 0 6px var(--glow)}
+.grid .thing.held{box-shadow:inset 0 0 0 2px var(--bold),inset 0 0 16px var(--glow)}
+.grid .held::after{content:"In\A hand";white-space:pre;left:0;right:0;top:auto;bottom:.1rem;text-align:center;font-size:.8rem;line-height:1.05;letter-spacing:0;text-shadow:0 0 3px #000,0 0 3px #000}
+.slot.can{border-color:var(--hot);border-style:solid;box-shadow:inset 0 0 14px var(--glow)}
+.slot.primary{grid-column:1/-1;grid-row:6}
+/* The dummy: a flat, dark sign in pixels, in seven parts. Only the part that is aimed at is light. */
+#figure{grid-column:2;grid-row:2/6;width:9rem;height:14.875rem;align-self:start}
+/* Stress as a pulse, below the feet of the figure and on the narrow strip. */
+#pulse{grid-column:2;grid-row:2/6;align-self:end;width:9rem;height:3.4rem;pointer-events:none}
+/* Blood on the figure, in the same pixels. */
+#wounds{grid-column:2;grid-row:2/6;width:9rem;height:14.875rem;align-self:start;pointer-events:none;image-rendering:pixelated}
+#rail_pulse{width:4.6rem;height:2.6rem;flex:none}
+#figure.over{cursor:var(--pointer_over,pointer)}
+/* ---- bags */
+#bags{flex:1 1 0;min-height:7rem;padding-right:.5rem}
+#scroll{height:100%;overflow-y:auto;overflow-x:hidden}
+.bag{margin-bottom:1rem;padding-right:.5rem}
+.grid{position:relative;width:calc(var(--w)*var(--cell) + 1px);height:calc(var(--h)*var(--cell) + 1px);background:
+ repeating-linear-gradient(90deg,color-mix(in srgb,var(--accent) 55%,transparent) 0 1px,transparent 1px var(--cell)),
+ repeating-linear-gradient(0deg,color-mix(in srgb,var(--accent) 55%,transparent) 0 1px,transparent 1px var(--cell)),
+ color-mix(in srgb,var(--shell) 62%,transparent)}
+.thing{display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:var(--pointer_over,pointer)}
+.grid .thing,#ghost,#place{position:absolute;left:calc(var(--x)*var(--cell) + 1px);top:calc(var(--y)*var(--cell) + 1px);width:calc(var(--iw)*var(--cell) - 1px);height:calc(var(--ih)*var(--cell) - 1px)}
+.grid .thing,#ghost{background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 38%,transparent),color-mix(in srgb,var(--accent) 16%,transparent));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hot) 45%,transparent)}
+.grid .thing.hot{background:linear-gradient(160deg,rgba(255,74,43,.45),rgba(255,74,43,.15))}
+.grid .thing:hover{box-shadow:inset 0 0 0 1px var(--bold),inset 0 0 16px var(--glow)}
+.slot .thing{position:absolute;inset:.8rem 0 0}
+.thing.dragged{opacity:.3}
+#ghost{position:fixed;z-index:80;left:0;top:0;pointer-events:none;opacity:.9}
+#place{pointer-events:none;background:color-mix(in srgb,#4FE08A 32%,transparent);box-shadow:inset 0 0 0 1px #4FE08A}
+#place.bad{background:rgba(255,74,43,.3);box-shadow:inset 0 0 0 1px #FF4A2B}
+/* ---- the menu of a thing */
+#menu{position:fixed;z-index:90;display:none;min-width:9rem;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--accent);border-radius:4px;box-shadow:0 0 14px var(--haze);overflow:hidden}
+#menu b{display:block;padding:.45rem .8rem;color:var(--hot);font-weight:500;border-bottom:1px solid color-mix(in srgb,var(--accent) 50%,transparent)}
+#menu div{padding:.45rem .8rem;cursor:var(--pointer_over,pointer)}
+#menu div:hover{background:var(--accent);color:var(--bold)}
+/* ---- bars */
+.bar{display:grid;grid-template-columns:5rem 1fr 3rem;align-items:center;gap:.65rem;margin-top:.55rem;font-size:.86rem;letter-spacing:.06em}
+.bar u{display:block;height:var(--tall,.65rem);text-decoration:none;background:linear-gradient(90deg,var(--c),color-mix(in srgb,var(--c) 80%,#fff)) 0/var(--p,0%) 100% no-repeat,color-mix(in srgb,var(--c) 16%,transparent);-webkit-mask:repeating-linear-gradient(90deg,#000 0 calc(10% - 2px),transparent calc(10% - 2px) 10%);}
+.bar b{text-align:right;color:var(--bold);font-weight:500;font-size:1rem}
+.bar.none{opacity:.4}
+/* Only there with a helmet. A cap does not protect. */
+.bar.helmet.none{display:none}
+.shield{--c:#4FA8FF}.armor{--c:#D9DEE6}.helmet{--c:#AEB9C8}.health{--c:#C8402F}.bar.health{--tall:1.15rem}.heat{--c:#F08A24}
+.parts{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem .8rem;margin-top:.7rem;font-size:.75rem;letter-spacing:.04em;color:var(--italic)}
+.parts div{--c:#C8402F}.parts .hurt{--c:#F08A24}.parts .useless{--c:#FF4A2B;color:#FF6A4B}
+.parts .maimed{--c:#FF4A2B;color:#FF6A4B}.parts .maimed b,.parts .severed b,.parts .disfigured b{color:inherit}.parts .severed,.parts .disfigured{opacity:.65}
+/* These words take the place of the bar, or they would not fit beside the name. */
+.parts .maimed u,.parts .severed u,.parts .disfigured u{display:none}
+.parts b{float:right;color:var(--bold);font-weight:500}
+.parts .maimed b,.parts .severed b,.parts .disfigured b{float:none;display:block;font-size:.8em;line-height:.45rem;letter-spacing:0;white-space:nowrap}
+.parts u{display:block;clear:both;height:.3rem;margin-top:.15rem;text-decoration:none;background:linear-gradient(var(--c),var(--c)) 0/var(--p,0%) 100% no-repeat,color-mix(in srgb,var(--c) 20%,transparent)}
+.parts .bleeds span::after{content:'';display:inline-block;width:.42em;height:.42em;margin-left:.4em;background:#FF2A2A;border-radius:0 50% 50% 50%;transform:rotate(45deg);vertical-align:.05em}
+.health.down{--c:#7E1E16}.heat.high,.clip.high{--c:#FF4A2B}.heat.cooling{--c:#2E6BFF}.clip{--c:#E8C04A}
+/* Nothing takes the heat of the gun any more: the card throbs red, and later a sign pulses
+   in its middle (Serijas). Only opacity and size move, which costs next to nothing. */
+#alarm,#sign{position:absolute;inset:0;pointer-events:none;display:none;will-change:opacity}
+/* Behind the words, so they stay readable, and cut off like the corners of the card. */
+#alarm{z-index:-1;clip-path:polygon(1.1rem 0,calc(100% - .7rem) 0,calc(100% - 2px) .6rem,calc(100% - 2px) calc(100% - 1.85rem),calc(100% - 1.85rem) 100%,.55rem 100%,0 calc(100% - .55rem),0 1.1rem);background:rgba(255,30,20,.5);box-shadow:inset 0 0 2.4rem #FF2A1A;animation:throb 1s ease-in-out infinite alternate}
+#sign{align-items:center;justify-content:center;animation:beat .4s ease-in-out infinite alternate}
+#sign svg{height:74%;filter:drop-shadow(0 0 .5rem #FF2A1A)}
+#gun.danger #alarm{display:block}
+#gun.danger small.bad{color:#FFC9BE}
+#gun.critical #alarm{animation-duration:.4s}
+#gun.critical #sign{display:flex}
+#heat_tube.danger{animation:throb 1s ease-in-out infinite alternate}
+#heat_tube.critical{animation-duration:.4s}
+@keyframes throb{from{opacity:.15}to{opacity:1}}
+@keyframes beat{from{opacity:.45;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+#gun .bar u{-webkit-mask:none}
+/* Holstered, the card is dim. When the gun is drawn, its contents slide in and it lights up once.
+   The glass itself is part of holo_back and can't move. --draw is the draw_time of the gun in Weapons.dm. */
+#gun>.head,#gun>.bar,#gun>.facts{transition:opacity var(--draw,.5s),transform var(--draw,.5s) ease-out,filter var(--draw,.5s)}
+#gun.away>.head,#gun.away>.bar,#gun.away>.facts{transition-duration:.3s;opacity:.5;transform:translateX(-.6rem);filter:grayscale(1)}
+#lit{position:absolute;inset:0;z-index:-1;pointer-events:none;clip-path:polygon(1.1rem 0,calc(100% - .7rem) 0,calc(100% - 2px) .6rem,calc(100% - 2px) calc(100% - 1.85rem),calc(100% - 1.85rem) 100%,.55rem 100%,0 calc(100% - .55rem),0 1.1rem);background:color-mix(in srgb,var(--accent) 30%,transparent);box-shadow:inset 0 0 1.6rem var(--glow);animation:light_up .7s ease-out}
+#gun.away #lit{opacity:0;animation:none;transition:opacity .3s}
+@keyframes light_up{0%{opacity:0}35%{opacity:1;background:color-mix(in srgb,var(--hot) 42%,transparent)}100%{opacity:1}}
+#gun,#vital{flex:none;contain:layout paint style}
+#gun[hidden]{display:none}
+#vital .bar:first-of-type{margin-top:0}
+.head{display:flex;align-items:center;gap:.9rem;min-height:2.6rem}
+.head>div{min-width:0}
+.head strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.05rem;letter-spacing:.05em;text-transform:uppercase}
+.head small{color:var(--italic);font-size:.86rem}
+.head small.bad{color:#FF6A4B}
+.pips{margin-left:auto;display:flex;gap:.3rem;flex:none}
+.pips span{width:.55rem;height:1.5rem;border:1px solid var(--hot);background:var(--hot);box-shadow:0 0 6px var(--glow)}
+.pips span.hot{background:#FF4A2B;border-color:#FF4A2B;opacity:.55}
+.facts{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;gap:.5rem;margin-top:.7rem;font-size:.75rem;letter-spacing:.08em;color:var(--italic);text-transform:uppercase}
+.facts b{display:block;white-space:nowrap;font-size:1rem;color:var(--bold);font-weight:500;letter-spacing:.02em;margin-top:.15rem}
+/* ---- closed: only a narrow strip with the bars */
+#rail{display:none;flex:1;padding:.8rem 0 1.5rem;flex-direction:column;align-items:center;gap:.8rem;min-height:0}
+#rail #open{margin:0;height:2.4rem;padding:0 .8rem}
+.shut body{padding:.6rem .5rem .8rem .4rem}
+.shut #worn,.shut #bags,.shut #gun,.shut #vital{display:none}
+.shut #rail{display:flex}
+.tubes{margin-top:auto;display:flex;gap:.1rem;height:min(18rem,55%);width:100%;justify-content:center}
+.tubes div{width:1.1rem;display:flex;flex-direction:column;align-items:center;gap:.3rem;font-size:.55rem;letter-spacing:0;color:var(--bold)}
+.tubes u{flex:1;width:.65rem;text-decoration:none;background:linear-gradient(0deg,var(--c),color-mix(in srgb,var(--c) 80%,#fff)) bottom/100% var(--p,0%) no-repeat,color-mix(in srgb,var(--c) 18%,transparent);-webkit-mask:repeating-linear-gradient(0deg,#000 0 calc(10% - 2px),transparent calc(10% - 2px) 10%);}
+</style></head>
+<body><canvas id="holo_back"></canvas>
+<div id="worn" class="holo pane" data-glass="panel"><h3>Equipped<small id="aim"></small><button id="toggle" title="Close (I)">&lsaquo;</button></h3><canvas id="figure"></canvas><canvas id="wounds" width="72" height="119"></canvas><canvas id="pulse"></canvas></div>
+<div id="bags" class="holo pane" data-glass="chat_bg"><div id="scroll"></div></div>
+<div id="gun" class="holo pane" data-glass="panel" hidden><div class="head"><img id="gun_picture" alt=""><div><strong id="gun_name"></strong><small id="gun_state"></small></div><div class="pips" id="pips"></div></div>
+<div class="bar heat" id="heat"><span>Heat</span><u></u><b></b></div>
+<div class="bar clip" id="clip"><span>Clip</span><u></u><b></b></div>
+<div class="facts"><div>Damage<b id="damage"></b></div><div>Fire<b id="fire"></b></div><div>Spread<b id="spread"></b></div><div>Clips<b id="clips"></b></div></div>
+<div id="lit"></div><div id="alarm"></div><div id="sign"><svg viewBox="0 0 100 90"><path d="M50 6 94 84H6Z" fill="#2A0503" fill-opacity=".85" stroke="#FF2A1A" stroke-width="8" stroke-linejoin="round"/><path d="M45 32H55L53 60H47ZM46 66H54V74H46Z" fill="#FF2A1A"/></svg></div></div>
+<div id="vital" class="holo pane" data-glass="panel"><h3>Condition<small id="state"></small></h3>
+<div class="bar shield"><span>Barrier</span><u></u><b></b></div><div class="bar armor"><span>Armor</span><u></u><b></b></div><div class="bar helmet"><span>Helmet</span><u></u><b></b></div><div class="bar health"><span>Health</span><u></u><b></b></div><div class="parts" id="parts"></div></div>
+<div id="rail" class="holo" data-glass="panel"><button id="open" title="Open (I)">&rsaquo;</button>
+<canvas id="rail_pulse"></canvas>
+<div class="tubes"><div class="heat" id="heat_tube"><u></u><span></span></div><div class="shield"><u></u><span></span></div><div class="armor"><u></u><span></span></div><div class="health"><u></u><span></span></div></div></div>
+<div id="menu"></div><div id="holo_lines"></div>
+<script>
+__THEME_JS__
+__HOLO_JS__
+var WIDE=30,SLIM=6.2,root=document.documentElement,gear=null,things={},drag=null,waiting=null,sentWidth='';
+function el(id){return document.getElementById(id);}
+function send(what,fields){
+  var link='byond://?src=__CLIENT_REF__;gear='+what;
+  for(var key in fields||{}) link+=';'+key+'='+encodeURIComponent(fields[key]);
+  location.href=link;
+}
+function rem(){return parseFloat(getComputedStyle(root).fontSize);}
+// The window Search opens for the first time at the upper left corner of the map, beside the
+// inventory and not over the character.
+function placeSearch(){
+  var x=Math.round((screenLeft+innerWidth+12)*devicePixelRatio),y=Math.round((screenTop+12)*devicePixelRatio);
+  location.href='byond://winset?id=search&pos='+x+','+y;
+}
+// The server makes the panel as wide as the font size needs it.
+function sendWidth(){
+  var size=rem()*devicePixelRatio,width=Math.round(WIDE*size)+','+Math.round(SLIM*size);
+  if(width===sentWidth) return;
+  sentWidth=width;
+  send('width',{wide:width.split(',')[0],slim:width.split(',')[1]});
+}
+function setOpen(value){
+  if(drag) endDrag();
+  closeMenu();
+  root.classList.toggle('shut',value!=='1');
+  changeHolo();
+}
+el('toggle').onclick=el('open').onclick=function(){send('toggle');};
+
+// ---- Things in slots and bags
+
+function make(tag,name,parent){var node=document.createElement(tag);if(name) node.className=name;if(parent) parent.appendChild(node);return node;}
+function wide(thing){return thing.turned?thing.h:thing.w;}
+function high(thing){return thing.turned?thing.w:thing.h;}
+// The pictures can arrive a moment after the list that names them, so ask again.
+function loadPicture(picture,name){
+  var tries=0;
+  picture.onerror=function(){if(tries++<40) setTimeout(function(){if(picture.getAttribute('src')===name){picture.removeAttribute('src');picture.src=name;}},250);};
+  picture.src=name;
+}
+// As large as the room allows, but never blurred by a crooked size if it can be helped.
+function zoomFor(room_w,room_h,pw,ph){
+  var zoom=Math.min(room_w/pw,room_h/ph,rem()/6);
+  return zoom>1?Math.floor(zoom*4)/4:zoom;
+}
+function showPicture(node,thing,room_w,room_h,turned){
+  var picture=make('img','',node),pw=turned?thing.ph:thing.pw,ph=turned?thing.pw:thing.ph;
+  var zoom=zoomFor(room_w,room_h,pw,ph);
+  // Smaller than drawn, pixels would be left out.
+  picture.style.imageRendering=zoom<1?'auto':'';
+  loadPicture(picture,thing.picture);picture.alt='';picture.width=thing.pw*zoom;picture.height=thing.ph*zoom;
+  if(turned) picture.style.transform='rotate(90deg)';
+}
+function makeThing(thing,parent){
+  var node=make('div','thing'+(thing.hot?' hot':''),parent);
+  if(gear.held.indexOf(thing.id)>=0) (thing.slot?parent:node).classList.add('held');
+  node.title=thing.name;node.dataset.id=thing.id;
+  things[thing.id]=thing;
+  node.addEventListener('pointerdown',function(event){grab(event,thing,node);});
+  node.addEventListener('dblclick',function(){send('do',{item:thing.id,action:thing.actions[0]});});
+  node.addEventListener('contextmenu',function(event){openMenu(event,thing);});
+  return node;
+}
+function setGear(json){
+  // Nothing may jump away below the mouse. It is shown after letting go.
+  if(drag){waiting=json;return;}
+  gear=JSON.parse(json);things={};
+  closeMenu();
+  document.querySelectorAll('.slot').forEach(function(slot){slot.remove();});
+  var size=rem(),cell=3.1*size;
+  Object.keys(gear.names).forEach(function(name){
+    var thing=gear.slots[name],slot=make('div','slot '+name,el('worn'));
+    slot.dataset.name=gear.names[name];slot.dataset.slot=name;
+    if(!thing){slot.classList.add('empty');return;}
+    thing.slot=name;
+    showPicture(makeThing(thing,slot),thing,(name==='primary'?14:7)*size,(name==='primary'?3.5:2.9)*size,false);
+  });
+  var top=el('scroll').scrollTop;
+  el('scroll').textContent='';
+  gear.bags.forEach(function(bag){
+    var box=make('div','bag',el('scroll')),title=make('h3','',box),used=0;
+    make('b','',title).textContent=bag.name;
+    var grid=make('div','grid',box);
+    grid.dataset.bag=bag.id;
+    grid.style.setProperty('--w',bag.w);grid.style.setProperty('--h',bag.h);
+    bag.things.forEach(function(thing){
+      var node=makeThing(thing,grid),w=wide(thing),h=high(thing);
+      thing.bag=bag.id;used+=w*h;
+      putAt(node,thing.x,thing.y,w,h);
+      showPicture(node,thing,w*cell-6,h*cell-6,thing.turned);
+    });
+    make('small','',title).textContent=used+' / '+bag.w*bag.h;
+  });
+  el('scroll').scrollTop=top;
+  showZones();
+}
+function putAt(node,x,y,w,h){
+  node.style.setProperty('--x',x);node.style.setProperty('--y',y);node.style.setProperty('--iw',w);node.style.setProperty('--ih',h);
+}
+
+// ---- Dragging, also of things that lie on the floor, see Pickup.dm. R turns the thing. Let go
+// over the map, it is dropped there or thrown.
+
+function grab(event,thing,node){
+  if(event.button||drag) return;
+  closeMenu();
+  var cell=3.1*rem(),place=node.getBoundingClientRect();
+  startDrag({thing:thing,node:node,turned:!!thing.turned,x:event.clientX,y:event.clientY,from_x:event.clientX,from_y:event.clientY,ghost:null,goal:null,cell:cell});
+  // The part of the thing below the mouse, from 0 to 1.
+  drag.part_x=thing.slot?.5:(event.clientX-place.left)/place.width;
+  drag.part_y=thing.slot?.5:(event.clientY-place.top)/place.height;
+  node.setPointerCapture(event.pointerId);
+  node.addEventListener('pointermove',moveDrag);
+  node.addEventListener('pointerup',dropThing);
+  node.addEventListener('pointercancel',endDrag);
+  node.addEventListener('lostpointercapture',endDrag);
+}
+function startDrag(now){
+  drag=now;
+  turnTo(drag.turned);
+  askCarried();
+}
+function moveDrag(event){
+  if(drag) dragTo(event.clientX,event.clientY);
+}
+function dragTo(x,y){
+  drag.x=x;drag.y=y;
+  if(!drag.ghost&&Math.hypot(drag.x-drag.from_x,drag.y-drag.from_y)<5) return;
+  if(!drag.ghost){
+    if(drag.node) drag.node.classList.add('dragged');
+    document.querySelectorAll('.slot').forEach(function(slot){
+      if(drag.thing.fits.indexOf(slot.dataset.slot)>=0) slot.classList.add('can');
+    });
+    makeGhost();
+  }
+  showDrag();
+}
+function turnTo(turned){
+  drag.turned=turned;
+  drag.w=turned?drag.thing.h:drag.thing.w;drag.h=turned?drag.thing.w:drag.thing.h;
+}
+function makeGhost(){
+  if(drag.ghost) drag.ghost.remove();
+  drag.ghost=make('div','',document.body);drag.ghost.id='ghost';
+  putAt(drag.ghost,0,0,drag.w,drag.h);
+  showPicture(drag.ghost,drag.thing,drag.w*drag.cell-6,drag.h*drag.cell-6,drag.turned);
+  hidePicture();
+}
+function turnDrag(){
+  if(!drag||!drag.ghost) return;
+  var part=drag.part_x;
+  drag.part_x=drag.part_y;drag.part_y=part;
+  turnTo(!drag.turned);
+  askCarried();makeGhost();showDrag();
+}
+
+// ---- The picture at the mouse is dragwindow, a small window that can leave the page. The server
+// puts the picture into it. Until then the one in the box is seen, never both.
+
+var carried={number:0,isReady:false,isShown:false,wide:0,high:0};
+function askCarried(){
+  // The size of showPicture().
+  var thing=drag.thing,turned=drag.turned,pw=turned?thing.ph:thing.pw,ph=turned?thing.pw:thing.ph;
+  var zoom=zoomFor(drag.w*drag.cell-6,drag.h*drag.cell-6,pw,ph)*devicePixelRatio;
+  carried.asked={wide:Math.max(1,Math.round(pw*zoom)),high:Math.max(1,Math.round(ph*zoom))};
+  send('carry',{item:thing.id,wide:carried.asked.wide,high:carried.asked.high,turned:turned?1:0,number:++carried.number});
+}
+function carriedReady(number){
+  if(!drag||Number(number)!==carried.number) return;
+  carried.isReady=true;carried.wide=carried.asked.wide;carried.high=carried.asked.high;
+  if(!drag.ghost) return;
+  moveCarried();hidePicture();
+}
+function hidePicture(){
+  if(carried.isReady) drag.ghost.firstChild.style.visibility='hidden';
+}
+// To the middle of the box.
+function moveCarried(){
+  if(!carried.isReady) return;
+  var x=drag.x+(.5-drag.part_x)*drag.w*drag.cell,y=drag.y+(.5-drag.part_y)*drag.h*drag.cell;
+  var place={pos:Math.round((screenLeft+x)*devicePixelRatio-carried.wide/2)+','+Math.round((screenTop+y)*devicePixelRatio-carried.high/2)};
+  if(!carried.isShown){carried.isShown=true;place.alpha=230;}
+  BYOND.winset('dragwindow',place);
+}
+function hideCarried(){
+  if(carried.isShown) BYOND.winset('dragwindow',{pos:'-9000,-9000',alpha:0});
+  carried.isReady=carried.isShown=false;carried.number++;
+}
+
+// ---- Things on the floor. The map has the mouse then, so the page asks where it is. The macros
+// in Interface.dmf call pressDown() and letGo(), and the server lift(), which can come last.
+
+var press={x:0,y:0,up:null};
+function pressDown(button,x,y){
+  if(button==='left') press={x:x/devicePixelRatio,y:y/devicePixelRatio,up:null};
+}
+function letGo(button,x,y){
+  if(button!=='left') return;
+  press.up={x:x/devicePixelRatio,y:y/devicePixelRatio};
+  if(drag&&!drag.node) dropLifted();
+}
+function lift(json){
+  if(drag) return;
+  closeMenu();
+  var thing=JSON.parse(json);
+  startDrag({thing:thing,node:null,turned:!!thing.turned,x:press.x,y:press.y,from_x:press.x,from_y:press.y,part_x:.5,part_y:.5,ghost:null,goal:null,cell:3.1*rem()});
+  if(press.up) dropLifted(); else followMouse(drag);
+}
+function followMouse(mine){
+  BYOND.winget('gearwindow.gearbrowser','mouse-pos').then(function(answer){
+    if(drag!==mine) return;
+    var place=answer['mouse-pos'],x=place.x/devicePixelRatio,y=place.y/devicePixelRatio;
+    if(x!==drag.x||y!==drag.y) dragTo(x,y);
+    requestAnimationFrame(function(){if(drag===mine) followMouse(mine);});
+  });
+}
+function dropLifted(){
+  dragTo(press.up.x,press.up.y);
+  var goal=drag.goal,fields={item:drag.thing.id},isClick=!drag.ghost;
+  endDrag();
+  if(isClick){send('take',fields);return;}
+  if(!goal) return;
+  if(goal.drop){fields.x=Math.round(goal.x*devicePixelRatio);fields.y=Math.round(goal.y*devicePixelRatio);}
+  else if(goal.slot) fields.slot=goal.slot;
+  else{fields.bag=goal.bag;fields.x=goal.x;fields.y=goal.y;fields.turned=goal.turned;}
+  send('take',fields);
+}
+function isOutside(){return drag.x<0||drag.y<0||drag.x>=innerWidth||drag.y>=innerHeight;}
+function showDrag(){
+  var left=drag.x-drag.part_x*drag.w*drag.cell,top=drag.y-drag.part_y*drag.h*drag.cell,old=el('place');
+  drag.ghost.style.transform='translate('+left+'px,'+top+'px)';
+  if(old) old.remove();
+  moveCarried();
+  drag.goal=null;
+  if(isOutside()){drag.goal={drop:true,x:drag.x,y:drag.y};return;}
+  var below=document.elementFromPoint(drag.x,drag.y),slot=below&&below.closest('.slot'),grid=below&&below.closest('.grid');
+  if(slot){
+    if(drag.thing.fits.indexOf(slot.dataset.slot)>=0) drag.goal={slot:slot.dataset.slot};
+    return;
+  }
+  if(!grid) return;
+  var place=grid.getBoundingClientRect(),bag=gear.bags.filter(function(one){return one.id===grid.dataset.bag;})[0];
+  var x=Math.round((left-place.left)/drag.cell),y=Math.round((top-place.top)/drag.cell);
+  x=Math.max(0,Math.min(x,bag.w-drag.w));y=Math.max(0,Math.min(y,bag.h-drag.h));
+  var isFree=x+drag.w<=bag.w&&y+drag.h<=bag.h&&bag.id!==drag.thing.id&&bag.things.every(function(other){
+    return other.id===drag.thing.id||x>=other.x+wide(other)||other.x>=x+drag.w||y>=other.y+high(other)||other.y>=y+drag.h;
+  });
+  var mark=make('div',isFree?'':'bad',grid);mark.id='place';
+  putAt(mark,x,y,Math.min(drag.w,bag.w),Math.min(drag.h,bag.h));
+  if(isFree) drag.goal={bag:bag.id,x:x,y:y,turned:drag.turned?1:0};
+}
+function dropThing(event){
+  if(!drag) return;
+  // The place of the release itself.
+  dragTo(event.clientX,event.clientY);
+  event.stopPropagation();
+  var goal=drag.goal,thing=drag.thing,moved=!!drag.ghost;
+  endDrag();
+  if(!moved||!goal) return;
+  if(goal.drop) send('drop',{item:thing.id,x:Math.round(goal.x*devicePixelRatio),y:Math.round(goal.y*devicePixelRatio)});
+  else if(goal.slot){if(goal.slot!==thing.slot) send('wear',{item:thing.id,slot:goal.slot});}
+  else send('move',{item:thing.id,bag:goal.bag,x:goal.x,y:goal.y,turned:goal.turned});
+}
+function endDrag(){
+  if(!drag) return;
+  var node=drag.node,mark=el('place');
+  hideCarried();
+  if(node){
+    node.removeEventListener('pointermove',moveDrag);
+    node.removeEventListener('pointerup',dropThing);
+    node.removeEventListener('pointercancel',endDrag);
+    node.removeEventListener('lostpointercapture',endDrag);
+    node.classList.remove('dragged');
+  }
+  if(drag.ghost) drag.ghost.remove();
+  if(mark) mark.remove();
+  document.querySelectorAll('.can').forEach(function(slot){slot.classList.remove('can');});
+  drag=null;
+  if(waiting){var json=waiting;waiting=null;setGear(json);}
+}
+// Before Theme.js, which gives every key to the game.
+window.addEventListener('keydown',function(event){
+  if(!drag) return;
+  event.stopImmediatePropagation();event.preventDefault();
+  if(event.key==='Escape') endDrag();
+  else if(event.key.toLowerCase()==='r'&&!event.repeat) turnDrag();
+},true);
+
+// ---- The menu on the right mouse button
+
+function openMenu(event,thing){
+  event.preventDefault();
+  if(drag) endDrag();
+  var menu=el('menu');
+  menu.textContent='';
+  make('b','',menu).textContent=thing.name;
+  thing.actions.forEach(function(action){
+    var row=make('div','',menu);
+    row.textContent=action;
+    row.onclick=function(){closeMenu();send('do',{item:thing.id,action:action});};
+  });
+  menu.style.display='block';
+  menu.style.left=Math.max(4,Math.min(event.clientX,innerWidth-menu.offsetWidth-6))+'px';
+  menu.style.top=Math.max(4,Math.min(event.clientY,innerHeight-menu.offsetHeight-6))+'px';
+}
+function closeMenu(){el('menu').style.display='none';}
+document.addEventListener('contextmenu',function(event){event.preventDefault();});
+document.addEventListener('pointerdown',function(event){if(!event.target.closest('#menu')) closeMenu();});
+// Theme.js would send a link of its own and cancel ours.
+['worn','scroll','menu'].forEach(function(id){
+  el(id).addEventListener('mouseup',function(event){if(event.target.closest('.thing,#menu,#figure')) event.stopPropagation();});
+});
+
+// ---- The dummy: a click chooses where to aim
+
+// The same for everyone, whoever plays or gets shot. A sign for a body with natural
+// proportions, but flat, without muscles or shading (Serijas). Pixel art in an A-pose,
+// 72 by 119. Only the left half is written down, the other one is its mirror image.
+// H head, C chest, S stomach, L leg, A arm: large for the edge, small inside, a dot is
+// empty. The dummy looks at you, so its right side is on the left.
+var body=(
+'.................................HHH '+
+'................................Hhhh '+
+'................................Hhhh '+
+'...............................Hhhhh '+
+'...............................Hhhhh '+
+'...............................Hhhhh '+
+'...............................Hhhhh '+
+'...............................Hhhhh '+
+'...............................Hhhhh '+
+'...............................Hhhhh '+
+'...............................Hhhhh '+
+'................................Hhhh '+
+'................................Hhhh '+
+'.................................Hhh '+
+'.................................Hhh '+
+'.................................Hhh '+
+'.................................Hhh '+
+'.................................... '+
+'..............................CCCccc '+
+'............................CCcccccc '+
+'..........................CCcccccccc '+
+'.....................AA..Ccccccccccc '+
+'...................AAaaa.ccccccccccc '+
+'...................Aaaaa.ccccccccccc '+
+'..................Aaaaaa.ccccccccccc '+
+'..................Aaaaaa.ccccccccccc '+
+'.................Aaaaaaa.ccccccccccc '+
+'.................Aaaaaaa.ccccccccccc '+
+'................Aaaaaaaa.ccccccccccc '+
+'................Aaaaaaaa.ccccccccccc '+
+'................Aaaaaaaa.ccccccccccc '+
+'...............Aaaaaaaa.cccccccccccc '+
+'...............Aaaaaaaa.cccccccccccc '+
+'..............AaaaaaaaA.Cccccccccccc '+
+'..............AaaaaaaaA.Cccccccccccc '+
+'..............AaaaaaaA..Cccccccccccc '+
+'.............AaaaaaaaA...Ccccccccccc '+
+'.............AaaaaaaA............... '+
+'............AaaaaaaaA....Sssssssssss '+
+'............AaaaaaaA.....Sssssssssss '+
+'............AaaaaaA......Sssssssssss '+
+'...........AaaaaaaA.......Ssssssssss '+
+'...........AaaaaaA........Ssssssssss '+
+'..........AaaaaaaA........Ssssssssss '+
+'..........AaaaaaA.........Ssssssssss '+
+'..........AaaaaaA.........Ssssssssss '+
+'.........AaaaaaA..........Ssssssssss '+
+'.........AaaaaaA..........Ssssssssss '+
+'.........AaaaaA...........Ssssssssss '+
+'........AaaaaaA...........Ssssssssss '+
+'........AaaaaA............Ssssssssss '+
+'.......AaaaaA............Sssssssssss '+
+'.......AaaaaA............Sssssssssss '+
+'.......AaaaA.............Sssssssssss '+
+'......AaaaaA.............Sssssssssss '+
+'......AaaaA...............ssssssssss '+
+'.....AaaaaA.............L...ssssssss '+
+'.....AaaaA..............Lll..sssssss '+
+'.....AaaaA..............Llll...sssss '+
+'....AaaaA...............Llllll...sss '+
+'...AaaaaA...............Llllllll..ss '+
+'...AaaaA...............Llllllllll..S '+
+'..AaaaaA...............LllllllllllL. '+
+'..AaaaaA...............LllllllllllL. '+
+'..AaaaA................LllllllllllL. '+
+'..AaaA.................LllllllllllL. '+
+'.AaaaA.................LllllllllllL. '+
+'.AaaA..................LllllllllllL. '+
+'.AAA...................LlllllllllL.. '+
+'.......................LlllllllllL.. '+
+'.......................LlllllllllL.. '+
+'.......................LlllllllllL.. '+
+'.......................LlllllllllL.. '+
+'.......................LllllllllL... '+
+'.......................LllllllllL... '+
+'.......................LllllllllL... '+
+'.......................LllllllllL... '+
+'.......................LllllllllL... '+
+'.......................LlllllllL.... '+
+'.......................LlllllllL.... '+
+'.......................LlllllllL.... '+
+'........................LllllllL.... '+
+'........................LllllllL.... '+
+'........................LlllllL..... '+
+'........................LlllllL..... '+
+'........................LlllllL..... '+
+'........................LlllllL..... '+
+'........................LlllllL..... '+
+'.......................LllllllL..... '+
+'.......................LllllllL..... '+
+'.......................LllllllL..... '+
+'.......................LllllllL..... '+
+'.......................LllllllL..... '+
+'.......................LllllllL..... '+
+'.......................LllllllL..... '+
+'.......................LllllllL..... '+
+'.......................LllllllL..... '+
+'.......................LlllllL...... '+
+'.......................LlllllL...... '+
+'.......................LlllllL...... '+
+'.......................LlllllL...... '+
+'.......................LlllllL...... '+
+'.......................LlllllL...... '+
+'.......................LllllL....... '+
+'........................LlllL....... '+
+'........................LlllL....... '+
+'........................LlllL....... '+
+'........................LlllL....... '+
+'........................LlllL....... '+
+'........................LllL........ '+
+'........................LllL........ '+
+'.......................LlllL........ '+
+'.......................LlllL........ '+
+'.......................LlllL........ '+
+'......................LllllL........ '+
+'......................LllllL........ '+
+'......................LllllL........ '+
+'......................LllllL........ '+
+'.......................LLLL.........').split(' ');
+var partNames={h:'head',c:'torso',s:'stomach',l:'_leg',a:'_arm'};
+// Pointed at on the figure, or on someone on the map with a gun in the hand.
+var overZone=null,figureZone=null,mapZone=null;
+// The player's own parts that are severed or disfigured, with commas. They go dark on the figure,
+// but can still be aimed at.
+var lostParts='';
+function zoneAt(x,y){
+  if(x<0||x>71||y<0||y>118) return null;
+  var name=partNames[body[y][x<36?x:71-x].toLowerCase()];
+  return !name?null:name[0]==='_'?(x<36?'right':'left')+name:name;
+}
+function drawFigure(){
+  var canvas=el('figure'),c=holoColors(),zoom=4;
+  function mix(a,b,part){return 'rgb('+a.map(function(v,i){return Math.round(v+(b[i]-v)*part);}).join(',')+')';}
+  // The edge, then the inside.
+  var dark=[mix(c.shell,c.accent,.85),mix(c.shell,[0,0,0],.45)],near=[mix(c.accent,c.hot,.8),mix(c.shell,c.accent,.4)],lit=[mix(c.hot,c.white,.85),mix(c.accent,c.hot,.75)];
+  var gone=[mix(c.shell,c.accent,.12),mix(c.shell,[0,0,0],.75)],missing=lostParts.split(',');
+  // Drawn larger than shown, so every pixel looks the same at any menu font size.
+  canvas.width=72*zoom;canvas.height=119*zoom;
+  var pen=canvas.getContext('2d');
+  for(var y=0;y<119;y++) for(var x=0;x<72;x++){
+    var zone=zoneAt(x,y);
+    if(!zone) continue;
+    var tone=body[y][x<36?x:71-x]>='a'?1:0;
+    var isGone=missing.indexOf(zone)>=0;
+    pen.fillStyle=isGone&&tone?gone[1]:(gear&&zone===gear.zone?lit:zone===overZone?near:isGone?gone:dark)[tone];
+    pen.fillRect(x*zoom,y*zoom,zoom,zoom);
+  }
+}
+// ---- Blood runs down every part that bleeds (Serijas). When it is stopped, the lines stay,
+// still and darker, until the wound is closed.
+
+// Of each line: place in the part from left to right, first row, last row, all from 0 to 1.
+var bloodLines={
+  head:[[.2,.1,.6],[.55,0,.95],[.85,.2,.7]],
+  torso:[[.14,.3,.8],[.32,.1,1],[.52,.22,.72],[.7,.05,.95],[.88,.35,.85]],
+  stomach:[[.12,.1,.75],[.34,0,1],[.55,.2,.8],[.74,.05,1],[.9,.25,.7]],
+  arm:[[.2,.12,.6],[.8,.3,.95]],
+  leg:[[.15,.08,.42],[.55,.03,.92],[.95,.2,.5]]};
+var bloodColors={runs:'#9C1418',drop:'#F0382E',dry:'#5E1012'};
+var wounds={},woundsShown='',woundStart={},woundStep=0,woundTimer=0,woundShapes=null;
+// Of every part: its rows, each with the first and last column inside the edge.
+function findShapes(){
+  woundShapes={};
+  for(var y=0;y<119;y++) for(var x=0;x<72;x++){
+    var zone=zoneAt(x,y);
+    if(!zone||body[y][x<36?x:71-x]<'a') continue;
+    var rows=woundShapes[zone]=woundShapes[zone]||[],row=rows[rows.length-1];
+    if(row&&row[0]===y) row[2]=x; else rows.push([y,x,x]);
+  }
+}
+function drawWounds(){
+  var pen=el('wounds').getContext('2d');
+  pen.clearRect(0,0,72,119);
+  if(!woundShapes) findShapes();
+  Object.keys(wounds).forEach(function(zone){
+    var rows=woundShapes[zone],runs=wounds[zone]===2,age=woundStep-woundStart[zone];
+    var isLimb=zone.indexOf('_')>0,lines=bloodLines[isLimb?zone.split('_')[1]:zone];
+    // Head, chest and stomach have straight lines, those on arms and legs follow the shape.
+    var left=Math.min.apply(null,rows.map(function(row){return row[1];})),right=Math.max.apply(null,rows.map(function(row){return row[2];}));
+    lines.forEach(function(line,number){
+      var first=Math.round(line[1]*rows.length),last=Math.min(Math.round(line[2]*rows.length),rows.length);
+      if(runs) last=Math.min(last,first+age-number*3);
+      for(var i=first;i<last;i++){
+        var row=rows[i],x=isLimb?Math.round(row[1]+line[0]*(row[2]-row[1])):Math.round(left+line[0]*(right-left));
+        if(x<row[1]||x>row[2]) continue;
+        // Lighter drops run down the line, three pixels long.
+        pen.fillStyle=!runs?bloodColors.dry:(i-age+number*5+9999)%13<3?bloodColors.drop:bloodColors.runs;
+        pen.fillRect(x,row[0],1,1);
+      }
+    });
+  });
+}
+// Eight small pictures a second, and only while something bleeds and the panel is open.
+function runWounds(){
+  woundStep++;
+  if(!root.classList.contains('shut')) drawWounds();
+}
+function showWounds(now){
+  if(woundsShown===JSON.stringify(now)) return;
+  woundsShown=JSON.stringify(now);
+  var isRunning=false;
+  Object.keys(now).forEach(function(zone){
+    if(!wounds[zone]) woundStart[zone]=woundStep;
+    if(now[zone]===2) isRunning=true;
+  });
+  wounds=now;
+  if(isRunning&&!woundTimer) woundTimer=setInterval(runWounds,125);
+  if(!isRunning&&woundTimer){clearInterval(woundTimer);woundTimer=0;}
+  drawWounds();
+}
+var figureShown='';
+function showZones(){
+  if(!gear) return;
+  el('figure').classList.toggle('over',!!figureZone);
+  el('aim').textContent=overZone&&overZone!==gear.zone?gear.zones[overZone]+'?':'Aim: '+gear.zones[gear.zone];
+  // Only drawn again when another part is chosen or pointed at.
+  if(figureShown===gear.zone+' '+overZone) return;
+  figureShown=gear.zone+' '+overZone;
+  drawFigure();
+}
+function zoneBelow(event){
+  var place=el('figure').getBoundingClientRect();
+  var x=Math.floor((event.clientX-place.left)/place.width*72),y=Math.floor((event.clientY-place.top)/place.height*119);
+  // A narrow miss still counts, also between two parts.
+  for(var far=0;far<=3;far++){
+    var zone=zoneAt(x-far,y)||zoneAt(x+far,y)||zoneAt(x,y-far)||zoneAt(x,y+far);
+    if(zone) return zone;
+  }
+  return null;
+}
+function showOver(){
+  var zone=figureZone||mapZone;
+  if(zone===overZone) return;
+  overZone=zone;showZones();
+}
+function overFigure(zone){figureZone=zone;showOver();}
+// Called by TargetMark.dm, only when it changes.
+function setHover(zone){mapZone=zone||null;showOver();}
+el('figure').addEventListener('mousemove',function(event){overFigure(zoneBelow(event));});
+el('figure').addEventListener('mouseleave',function(){overFigure(null);});
+el('figure').addEventListener('click',function(event){
+  var zone=zoneBelow(event);
+  if(!zone||!gear) return;
+  // At once, the answer only confirms it.
+  gear.zone=zone;showZones();
+  send('zone',{zone:zone});
+});
+
+// ---- Health and the gun
+
+// The one in the open panel and the one in the narrow strip.
+function bars(kind){return document.querySelectorAll('.bar.'+kind+',.tubes .'+kind);}
+// Touches the page only for real changes, because this runs several times a second.
+function say(node,text){text=String(text);if(node.textContent!==text) node.textContent=text;}
+function showBar(kind,value,most){
+  var has=value!==undefined,part=has?Math.max(0,Math.min(100,value/most*100)):0;
+  bars(kind).forEach(function(bar){
+    if(bar.dataset.part!==String(part)){bar.dataset.part=part;bar.style.setProperty('--p',part+'%');}
+    bar.classList.toggle('none',!has);
+    say(bar.lastElementChild,has?value:'');
+  });
+}
+// The player's own body, in percent of each part. The limits are those of Health.dm.
+var partLabels={head:'Head',torso:'Chest',stomach:'Stomach',left_arm:'L arm',right_arm:'R arm',left_leg:'L leg',right_leg:'R leg'};
+function showParts(parts,wounds){
+  Object.keys(partLabels).forEach(function(name){
+    var row=el('part_'+name),value=parts[name];
+    if(!row){
+      row=make('div','',el('parts'));row.id='part_'+name;
+      make('span','',row).textContent=partLabels[name];make('b','',row);make('u','',row);
+    }
+    row.classList.toggle('bleeds',wounds[name]===2);
+    if(row.dataset.part===String(value)) return;
+    row.dataset.part=value;
+    // Percent, or the word "maimed", "severed" or "disfigured".
+    var isWord=typeof value==='string';
+    row.className=(isWord?value:value<=25?'useless':value<50?'hurt':'')+(wounds[name]===2?' bleeds':'');
+    row.children[1].textContent=isWord?{maimed:'Maimed',severed:'Severed',disfigured:'Disfigured'}[value]:value;
+    row.style.setProperty('--p',isWord?'0%':value+'%');
+  });
+}
+function setVitals(json){
+  var now=JSON.parse(json),gun=now.gun;
+  say(el('state'),now.state.charAt(0).toUpperCase()+now.state.slice(1));
+  showBar('shield',now.shield,now.max_shield);
+  showBar('armor',now.armor,now.max_armor);
+  showBar('helmet',now.helmet,now.max_helmet);
+  showBar('health',now.health,now.max_health);
+  bars('health').forEach(function(bar){bar.classList.toggle('down',!!now.down);});
+  pulse.stress=now.stress;pulse.isDown=!!now.down;pulse.isDead=!!now.dead;
+  showParts(now.parts,now.wounds);showWounds(now.wounds);
+  var lost=Object.keys(now.parts).filter(function(name){return now.parts[name]==='severed'||now.parts[name]==='disfigured';}).join();
+  if(lost!==lostParts){lostParts=lost;if(gear) drawFigure();}
+  showBar('heat',gun?gun.heat:undefined,gun?gun.max_heat:1);
+  bars('heat').forEach(function(bar){bar.classList.toggle('high',!!gun&&gun.heat>=gun.max_heat*.7);
+    // The heat goes into the clip.
+    bar.classList.toggle('cooling',!!gun&&gun.is_cooling>0);});
+  var hasClip=!!gun&&gun.clip!==null;
+  showBar('clip',hasClip?gun.clip:undefined,gun?gun.max_clip:1);
+  el('clip').classList.toggle('high',hasClip&&gun.clip>=gun.max_clip*.7);
+  [el('gun'),el('heat_tube')].forEach(function(node){
+    node.classList.toggle('danger',!!gun&&gun.danger>0);
+    node.classList.toggle('critical',!!gun&&gun.danger>1);
+  });
+  el('heat_tube').style.display=gun?'':'none';
+  // Dim while the gun is holstered.
+  if(gun){
+    el('gun').style.setProperty('--draw',gun.draw_time/10+'s');
+    el('gun').classList.toggle('away',!gun.is_lit);
+  }
+  var isHidden=!gun;
+  if(el('gun').hidden!==isHidden){el('gun').hidden=isHidden;changeHolo();}
+  if(isHidden) return;
+  var picture=el('gun_picture'),zoom=Math.min(8*rem()/gun.pw,3*rem()/gun.ph);
+  if(zoom>1) zoom=Math.floor(zoom*4)/4;
+  picture.style.imageRendering=zoom<1?'auto':'';
+  if(picture.getAttribute('src')!==gun.picture) loadPicture(picture,gun.picture);
+  picture.width=gun.pw*zoom;picture.height=gun.ph*zoom;
+  say(el('gun_name'),gun.name);
+  say(el('gun_state'),gun.state);el('gun_state').className=gun.is_bad?'bad':'';
+  say(el('damage'),gun.damage);say(el('fire'),gun.fire);say(el('spread'),gun.spread);
+  say(el('clips'),gun.cool+(gun.hot?' +'+gun.hot+' hot':''));
+  var pips=el('pips'),most=6,cool=Math.min(most,gun.cool),hot=Math.min(most-cool,gun.hot);
+  if(pips.dataset.shown===cool+','+hot) return;
+  pips.dataset.shown=cool+','+hot;
+  pips.textContent='';
+  for(var i=0;i<cool+hot;i++) make('span',i<cool?'':'hot',pips);
+}
+
+// ---- Stress as a pulse (Serijas). One beat runs from left to right, and the next one
+// starts when it is through. Besides it only the blood on the figure moves.
+
+var pulse={stress:0,isDown:false,isDead:false,phase:0,last:0,seconds:3};
+// Stress in percent = seconds for one beat. In between it changes evenly.
+var beatTimes=[[0,3],[50,1.5],[80,.5],[100,.5]];
+// Green, over orange, to red.
+var beatColors=[[0,[70,255,130]],[50,[255,170,50]],[80,[255,60,40]],[100,[255,40,40]]];
+// The line of one beat: place from left to right, height. Both from 0 to 1, up is positive.
+var beatLine=[[0,0],[.38,0],[.41,.16],[.44,-.1],[.48,.42],[.525,-.95],[.57,1],[.62,-.3],[.65,.12],[.68,0],[1,0]];
+function between(table,value,mix){
+  for(var i=1;i<table.length-1&&value>table[i][0];i++);
+  var a=table[i-1],b=table[i],part=Math.max(0,Math.min(1,(value-a[0])/(b[0]-a[0])));
+  return mix(a[1],b[1],part);
+}
+function mixNumber(a,b,part){return a+(b-a)*part;}
+function mixColor(a,b,part){return a.map(function(v,i){return Math.round(v+(b[i]-v)*part);});}
+function beatHeight(place){return pulse.isDead?0:between(beatLine,place,mixNumber);}
+function drawPulse(now){
+  requestAnimationFrame(drawPulse);
+  // 30 pictures a second are enough.
+  if(now-pulse.last<30) return;
+  var passed=Math.min(.2,(now-pulse.last)/1000);
+  pulse.last=now;
+  // Knocked out, the heart is calm again, but weak. Not while someone bleeds.
+  var isCalm=pulse.isDown&&!woundTimer,stress=isCalm?0:pulse.stress;
+  pulse.seconds=between(beatTimes,stress,mixNumber);
+  pulse.phase=(pulse.phase+passed/pulse.seconds)%1;
+  var canvas=el(root.classList.contains('shut')?'rail_pulse':'pulse'),scale=devicePixelRatio;
+  var w=Math.round(canvas.clientWidth*scale),h=Math.round(canvas.clientHeight*scale);
+  if(!w||!h) return;
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  var pen=canvas.getContext('2d'),color=between(beatColors,stress,mixColor).join(','),edge=h*.08;
+  var unit=h/50,left=edge,wide=w-2*edge,steps=Math.min(120,Math.round(wide/scale));
+  function x(place){return left+place*wide;}
+  function y(place){return h/2-beatHeight(place)*(h/2-edge-2*unit);}
+  pen.clearRect(0,0,w,h);
+  pen.lineJoin=pen.lineCap='round';
+  // The trail behind the point fades out over most of the way, also of the beat before.
+  for(var i=0;i<steps;i++){
+    var from=i/steps,to=(i+1)/steps,age=(pulse.phase-to+1)%1;
+    var light=Math.pow(Math.max(0,1-age/.85),1.6)*(isCalm?.45:1);
+    for(var glow=0;glow<2;glow++){
+      pen.strokeStyle='rgba('+color+','+(glow?light*.95+.1:light*.22)+')';
+      pen.lineWidth=(glow?1.6:6)*unit;
+      pen.beginPath();pen.moveTo(x(from),y(from));pen.lineTo(x(to),y(to));pen.stroke();
+    }
+  }
+  if(pulse.isDead) return;
+  var spot_x=x(pulse.phase),spot_y=y(pulse.phase),spot=pen.createRadialGradient(spot_x,spot_y,0,spot_x,spot_y,7*unit);
+  spot.addColorStop(0,'rgba(255,255,255,'+(isCalm?.5:1)+')');spot.addColorStop(.3,'rgba('+color+',.7)');spot.addColorStop(1,'rgba('+color+',0)');
+  pen.fillStyle=spot;pen.fillRect(spot_x-7*unit,spot_y-7*unit,14*unit,14*unit);
+}
+requestAnimationFrame(drawPulse);
+startHolo();
+window.addEventListener('holotheme',function(){
+  drawFigure();
+  // Not at once, or it would cancel another link.
+  setTimeout(sendWidth,80);
+});
+ready('gear');
+</script></body></html>

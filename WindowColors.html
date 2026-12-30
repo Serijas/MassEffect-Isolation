@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" class="deck"><head><meta charset="utf-8"><title>Interface Style</title>
+<style>
+__THEME_CSS__
+__HOLO_CSS__
+body{font-size:14px}
+.choosing #editor,.editing #chooser{display:none}
+h1{font-size:18px;margin:0 0 14px}
+h2{font-size:13px;margin:18px 0 8px;font-weight:500}
+p{font-size:12px;line-height:1.5;margin:8px 0}
+.title{flex:1;overflow-wrap:anywhere}
+.state{color:__BOLD__;font-weight:700;font-size:12px}
+.swatches{display:flex;border:1px solid var(--hot);box-shadow:0 0 8px var(--haze)}
+.swatches i{width:14px;height:22px}
+#editor form{padding:0}
+#fields{padding:14px 20px}
+label{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--haze)}
+label:last-child{border:0}
+input[type=color]{width:88px;height:28px;padding:2px}
+input[type=text]{width:260px;padding:7px;font:inherit}
+.preview{background:__CHAT_BG__;border:1px solid __BORDER__;border-right:10px solid __SCROLLBAR__;padding:12px;font-size:__CHAT_SIZE__px;line-height:1.4;overflow-wrap:anywhere;color:__STANDARD__}
+.preview i{font-weight:500}
+.window-preview{background:__SHELL__;border:2px solid __ACCENT__;border-radius:5px;padding:10px;margin-top:12px}
+.window-preview .panel{background:__PANEL__;border:1px solid __BORDER__;margin-bottom:5px;padding:8px}
+.window-preview .input{background:__INPUT_BG__;padding:8px;margin-top:5px}
+.window-preview .status{background:__STATUS_BG__;padding:5px 8px;margin-top:5px;font-size:12px}
+.radial{display:flex;gap:6px;padding:8px 8px 3px;font-size:12px}
+.radial span{flex:1;padding:8px;border:1px solid;background:linear-gradient(0deg,color-mix(in srgb,currentColor 25%,black),color-mix(in srgb,currentColor 45%,black))}
+.radial #p_radial_active{border-width:2px;padding:7px}
+.pointers{display:flex;gap:18px;padding:8px 8px 3px}
+.pointers i{width:32px;height:32px;background-repeat:no-repeat}
+footer{margin-top:18px;display:flex;gap:8px}
+button{font:inherit;padding:7px 11px}
+footer button:last-child{margin-left:auto}
+@media (max-width:760px){.deck body{grid-template-columns:minmax(0,1fr)}.deck aside{display:none}}
+</style></head>
+<body class="__MODE__">
+<canvas id="holo_back"></canvas>
+<main>
+<section id="chooser">
+<h1>INTERFACE / STYLE</h1>
+<p>Your choice is saved to your BYOND key and stays after you disconnect or a round ends.</p>
+__STYLE_CARDS__
+<h2>Picture</h2>
+<div class="card"><span class="title">Film grain</span>__GRAIN_BUTTONS__</div>
+<div class="card"><span class="title">Moving light in holographic windows</span><button type="button" onclick="act('holo')">__HOLO_SWITCH__</button></div>
+<h2>Windows frame</h2>
+<div class="card"><span class="title">Title bar and menu (F11)</span><button type="button" onclick="act('titlebar')">__TITLEBAR_SWITCH__</button></div>
+<div class="card"><span class="title">Status line at the bottom</span><button type="button" onclick="act('statusbar')">__STATUSBAR_SWITCH__</button></div>
+<footer><button type="button" class="main" onclick="act('create')">Create style</button>
+<button type="button" onclick="act('close')">Close</button></footer>
+</section>
+<section id="editor">
+<h1>INTERFACE / __EDITOR_TITLE__</h1>
+<form action="byond://" method="get">
+<input type="hidden" name="src" value="__CLIENT_REF__">
+<input type="hidden" name="ui_style" id="action" value="save">
+<div id="fields" class="holo">
+<label>Style name <input type="text" name="style_name" maxlength="24" value="__STYLE_NAME__" placeholder="My style"></label>
+<label>Window background <input type="color" name="shell" value="__SHELL__"></label>
+<label>Panels and controls <input type="color" name="panel" value="__PANEL__"></label>
+<label>Chat background <input type="color" name="chat_bg" value="__CHAT_BG__"></label>
+<label>Command input <input type="color" name="input_bg" value="__INPUT_BG__"></label>
+<label>Accents and menu <input type="color" name="accent" value="__ACCENT__"></label>
+<label>Standard text <input type="color" name="standard" value="__STANDARD__"></label>
+<label>Bold text and names <input type="color" name="bold" value="__BOLD__"></label>
+<label>Actions and links <input type="color" name="italic" value="__ITALIC__"></label>
+<label>Borders and dividers <input type="color" name="border" value="__BORDER__"></label>
+<label>Scroll bar <input type="color" name="scrollbar" value="__SCROLLBAR__"></label>
+<label>Status line <input type="color" name="status_bg" value="__STATUS_BG__"></label>
+<label>Out-of-character chat <input type="color" name="ooc" value="__OOC__"></label>
+<label>Mouse pointer <input type="color" name="pointer" value="__POINTER__"></label>
+<label>Radial <input type="color" name="radial" value="__RADIAL__"></label>
+<label>Radial select <input type="color" name="radial_select" value="__RADIAL_SELECT__"></label>
+<label>Radial active <input type="color" name="radial_active" value="__RADIAL_ACTIVE__"></label>
+</div>
+<div class="window-preview" id="p_shell"><div class="panel" id="p_panel">Communication &nbsp; Out of Character &nbsp; Settings</div>
+<div class="preview" id="p_chat"><b id="p_bold" style="color:__BOLD__">Shepard</b> says: "Hello there," <i id="p_italic" style="color:__ITALIC__">he waves.</i> "Who are you?"<br><span id="p_ooc" style="color:__OOC__">OOC Shepard: brb</span></div>
+<div class="pointers"><i style="background-image:var(--picture_arrow)"></i><i style="background-image:var(--picture_over)"></i><i style="background-image:var(--picture_text)"></i><i style="background-image:var(--picture_wide)"></i></div>
+<div class="radial"><span id="p_radial" style="color:__RADIAL__">Radial</span><span id="p_radial_select" style="color:__RADIAL_SELECT__">Radial select</span><span id="p_radial_active" style="color:__RADIAL_ACTIVE__">Radial active</span></div>
+<div class="input" id="p_input">Command input</div>
+<div class="status" id="p_status">Status line</div></div>
+<footer><button type="submit" class="main" onclick="setAction('save')">Save style</button>
+<button type="submit" onclick="setAction('preview')">Try in game</button>
+<button type="button" onclick="act('cancel')">Cancel</button></footer>
+</form>
+</section>
+</main>
+<aside aria-hidden="true"><canvas id="holo_side"></canvas></aside>
+<div id="holo_lines"></div>
+<script>
+__POINTER_JS__
+__HOLO_JS__
+document.querySelectorAll('.card').forEach(function(card){card.classList.add('holo');});
+function act(action,id){
+  location.href='byond://?src=__CLIENT_REF__;ui_style='+action+(id?';id='+id:'');
+}
+function setAction(value){document.getElementById('action').value=value;}
+function askDelete(button,id){
+  if(button.dataset.sure){act('delete',id);return;}
+  button.dataset.sure='1';button.textContent='Really delete?';
+}
+function el(id){return document.getElementById(id).style;}
+var pointerPicker=document.querySelector('input[name=pointer]'),lastAccent='__ACCENT__';
+// The color picker reports every tiny movement. Only the newest color of each field
+// counts, so the changes are collected and shown once per picture.
+var changedColors={},hasChanges=false;
+document.querySelectorAll('input[type=color]').forEach(function(picker){
+  picker.oninput=function(){
+    changedColors[this.name]=this.value;
+    if(hasChanges) return;
+    hasChanges=true;
+    requestAnimationFrame(function(){
+      var changed=changedColors;
+      changedColors={};hasChanges=false;
+      for(var name in changed) showColor(name,changed[name]);
+    });
+  };
+});
+function showColor(name,c){
+  // The hologram around the preview shows the new color at once.
+  document.documentElement.style.setProperty('--'+name,c);changeHolo();
+  switch(name){
+    case 'shell': el('p_shell').backgroundColor=c;break;
+    case 'pointer': drawPointers(300);break;
+    case 'accent':
+      el('p_shell').borderColor=c;
+      // The pointer keeps matching until it gets a color of its own.
+      if(pointerPicker.value.toLowerCase()===lastAccent.toLowerCase()){pointerPicker.value=c;showColor('pointer',c);}
+      lastAccent=c;break;
+    case 'panel': el('p_panel').backgroundColor=c;break;
+    case 'chat_bg': el('p_chat').backgroundColor=c;break;
+    case 'input_bg': el('p_input').backgroundColor=c;break;
+    case 'status_bg': el('p_status').backgroundColor=c;break;
+    case 'border': el('p_panel').borderColor=c;['Top','Left','Bottom'].forEach(function(e){el('p_chat')['border'+e+'Color']=c;});break;
+    case 'scrollbar': el('p_chat').borderRightColor=c;break;
+    case 'standard': el('p_chat').color=el('p_panel').color=el('p_input').color=el('p_status').color=c;break;
+    default: el('p_'+name).color=c;
+  }
+}
+startHolo();
+</script></body></html>

@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="en" class="deck"><head><meta charset="utf-8"><title>Character Creator</title>
+<style>
+__THEME_CSS__
+__HOLO_CSS__
+body{font-size:clamp(10px,var(--menu_size),18px)}
+main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:16px}
+h2{margin:0 0 10px;font-size:.9em;font-weight:500}
+button{font:inherit;padding:8px 12px}
+button:disabled,.locked #jobs button,.locked #tree button,.locked #goods button,.locked #details{opacity:.55;pointer-events:none}
+/* The personal file: three tabs with what was chosen, and the page that is open. The
+   arrows inside a tab, or the mouse wheel over it, go on to the next choice. */
+#tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.tab{position:relative;overflow:hidden}
+.tab .open{display:block;width:100%;padding:6px 40px 7px;text-align:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tab small{display:block;font-size:.72em;letter-spacing:.1em;opacity:.75}
+.tab .name{display:block;overflow:hidden;text-overflow:ellipsis}
+/* A race was chosen, but no background yet. */
+#tabs .missing{border-color:#ff7a72;box-shadow:0 0 12px #cf3d3c}
+.tab .arrow{position:absolute;top:1px;bottom:1px;width:34px;padding:0;border:0;font-size:.8em;background:none;box-shadow:none;opacity:.75}
+.tab .arrow:hover:not(:disabled){opacity:1;background:color-mix(in srgb,var(--accent) 45%,transparent);box-shadow:none}
+.tab .back{left:1px;border-right:1px solid var(--haze)}.tab .next{right:1px;border-left:1px solid var(--haze)}
+.tab .open.active~.arrow{color:var(--bold)}
+.locked .tab .arrow{visibility:hidden}
+@keyframes comes{from{transform:translateX(var(--from));opacity:0}}
+.tab .comes{animation:comes .2s ease-out}.calm .tab .comes{animation:none}
+#lore{display:flex;height:376px;padding:14px 8px 14px 18px}
+#loretext{flex:1;min-width:0;overflow-y:auto;padding-right:10px;line-height:1.6}
+.later{opacity:.55;font-size:.88em}
+/* The skill tree, only on the page Class. The text beside it explains whatever is
+   under the mouse. */
+#lore.withtree #loretext{flex:none;width:232px;margin-right:14px;line-height:1.5;font-size:.94em}
+#tree{flex:1;min-width:0;display:flex;flex-direction:column;padding-right:10px;overflow-y:auto}
+#tree[hidden]{display:none}
+#points{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+#points h2{margin:0}#points b{color:var(--bold);font-size:1.25em}#points button{padding:4px 11px;font-size:.82em}
+#skills{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1.12fr) 14px minmax(0,1.12fr) 14px minmax(0,1.12fr);grid-auto-rows:88px;align-items:center}
+#skills button{height:50px;padding:0 5px;font-size:.8em;line-height:1.15;overflow-wrap:break-word}
+#skills button small{position:absolute;right:4px;bottom:2px;font-size:.8em;opacity:.8}
+#skills .far{opacity:.45}
+#skills .can{border-color:var(--hot);box-shadow:inset 0 0 12px var(--haze),0 0 9px var(--glow)}
+#skills em{position:relative;align-self:start;height:0;font-style:normal;font-size:.62em;letter-spacing:.14em;color:var(--hot);opacity:.85;text-transform:uppercase}
+#skills svg{width:100%;height:100%;overflow:visible;fill:none;stroke:var(--accent);stroke-width:1.5;opacity:.45}
+#skills path{vector-effect:non-scaling-stroke}
+#skills .lit{stroke:var(--bold);stroke-width:2.2}#skills svg:has(.lit){opacity:1}
+/* The menu Competency, over the left side of the window. */
+#shop{grid-column:1;grid-row:1;min-height:0;display:flex;flex-direction:column;padding:18px 20px}
+#shop[hidden]{display:none}.shopping main{display:none}
+#shophead{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+#shophead h2{margin:0;font-size:1.05em}#shophead b{color:var(--bold);font-size:1.6em}
+#shopbody{flex:1;min-height:0;display:flex;flex-direction:column;padding:20px 12px 18px 22px}
+#goods{flex:1;min-height:0;overflow-y:auto;padding-right:10px}
+#shoptext{flex:none;height:118px;overflow-y:auto;margin-top:12px;padding:12px 10px 0 0;border-top:1px solid var(--haze);line-height:1.5}
+#shoptext:empty{visibility:hidden}#shoptext p{margin:0 0 7px}#shoptext p:first-child{color:var(--hot);text-shadow:0 0 8px var(--glow)}
+#money,#own{grid-column:2;margin:0 20px 14px 12px;height:38px;box-sizing:border-box;padding:0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.85em;letter-spacing:.1em}
+#money b,#own b{font-size:1.45em;letter-spacing:.02em;color:var(--bold)}
+/* Credits, right above the button Competency. The code block is that much shorter. */
+#own{grid-row:1;align-self:end;margin-bottom:8px;border:1px solid var(--haze);border-radius:2px;color:var(--hot);background:color-mix(in srgb,var(--shell) 45%,transparent)}
+#goods h2{display:flex;align-items:baseline;gap:12px;margin:0 0 5px}
+#goods h2 small{font-size:.88em;letter-spacing:.02em;font-weight:400;color:var(--standard);text-shadow:none;opacity:.75}
+.goods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:26px}
+#attributes{grid-template-columns:repeat(5,minmax(0,1fr))}#credits{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0}
+.goods div{text-align:center;padding:10px 3px 11px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);border-radius:2px;font-size:.92em}
+.goods .mine{border-color:var(--hot);box-shadow:inset 0 0 12px var(--haze)}
+.goods p{display:flex;align-items:center;justify-content:center;gap:9px}
+#goods .goods p{margin:6px 0 0;color:var(--bold)}
+.goods p b{min-width:1em;font-size:1.2em}
+.goods p button{width:28px;height:25px;padding:0;line-height:1}
+#credits button{padding:12px}#credits small{margin-left:9px;opacity:.8}
+/* The list of backgrounds, only on the page Background. */
+#jobs{flex:none;width:206px;margin-right:18px;padding:0 8px 0 2px;overflow-y:auto}
+#jobs[hidden]{display:none}
+#jobs button{display:block;width:100%;margin:0 0 5px;padding:7px 11px;text-align:left}
+/* A background that asks for Paragon or Renegade: the normal button, with a soft blue light
+   and the wing at its left end, a red one and the star at its right end. */
+#jobs .asks{display:flex;align-items:center;justify-content:center;gap:9px;overflow:hidden;min-height:34px;padding:0 34px}
+#jobs .asks::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.85;--fade:#000 0 13%,rgba(0,0,0,.62) 20%,rgba(0,0,0,.25) 31%,transparent 46%;background:linear-gradient(90deg,var(--left,transparent) 50%,var(--right,transparent) 50%);mask-image:linear-gradient(90deg,var(--fade)),linear-gradient(270deg,var(--fade))}
+#jobs .asks.blue{--left:#2f8fdc}#jobs .asks.red{--right:#d62f2f}
+#jobs .asks .sign{position:absolute;top:50%;width:21px;height:24px;margin-top:-12px;opacity:.8;fill:#fff;filter:none}
+#jobs .asks .wing{left:9px}#jobs .asks .star{right:9px;fill:#ffb3aa}
+#jobs .asks span{position:relative}#jobs .asks b{position:relative;font-weight:700;opacity:.85}
+#jobs .asks:hover::before,#jobs .asks.active::before{opacity:1}#jobs .asks:hover .sign,#jobs .asks.active .sign{opacity:1}#jobs .asks.active .star{fill:#ffd0c8}
+#jobs .shut span,#jobs .shut b{opacity:.45}#jobs .shut::before{opacity:.5}#jobs .shut .sign{opacity:.45}
+#jobs .read{outline:1px solid var(--bold);outline-offset:-3px}
+#lore p{margin:0 0 10px}
+#loretext .shut{color:#ff8d80;font-weight:500}
+#loretext:not(.story) p:first-child{color:var(--hot);text-shadow:0 0 8px var(--glow)}
+#details{display:flex;flex-direction:column;min-height:250px}
+#identity{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#name{flex:1;min-width:120px;max-width:280px;padding:8px 10px;font:inherit}
+#color{width:46px;height:34px;padding:2px}
+.push{margin-left:auto}
+#tools{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+#tools .last{margin-right:10px}
+#tools button[data-style]{width:36px;padding:6px 0}
+#tools button{padding:6px 12px}
+#plain{margin-left:10px}
+#ink{width:40px;height:30px;padding:2px}
+#look{flex:1;min-height:150px;padding:12px 8px 12px 16px;font-size:var(--chat_size);line-height:1.4;cursor:var(--pointer_text,text)}#look>div{height:100%;overflow-y:auto}
+#shown{font-weight:700;color:var(--bold);text-shadow:0 0 8px currentColor}
+#text{min-height:110px;outline:none;white-space:pre-wrap;overflow-wrap:anywhere}
+#text:empty::before{content:attr(data-hint);opacity:.5}
+#text b,#text strong{color:var(--bold);font-weight:700}
+#text i,#text em{color:var(--italic);font-weight:500}
+/* A chosen color also wins inside bold and italic text. #010203 stands for "standard color". */
+#text font b,#text font i{color:inherit}
+#text font[color="#010203"]{color:var(--standard)}
+#text font[color="#010203"][style*="bold"],#text b font[color="#010203"],#text font[color="#010203"] b{color:var(--bold)}
+#text font[color="#010203"][style*="italic"],#text i font[color="#010203"],#text font[color="#010203"] i{color:var(--italic)}
+.over{color:var(--bold);font-weight:700}
+/* Paragon and Renegade pull at one bar. It fills from the middle to one side. */
+:root{--paragon:#2f7fc0;--renegade:#8f1f1f}
+.deck aside{grid-row:1;margin-bottom:46px}
+#pull{grid-column:1;min-width:0;display:flex;align-items:center;gap:12px;margin:0 20px 14px;font-size:.85em;letter-spacing:.1em}
+#pull .side{flex:none;display:flex;align-items:center;gap:8px}
+#pull .side:last-child{justify-content:flex-end}
+#pull .sign{width:25px;height:29px;fill:#58aeea;filter:drop-shadow(0 0 5px #2f7fc0)}
+#pull .sign.star{fill:#ee4a44;filter:drop-shadow(0 0 5px #b92c2b)}
+#cells{flex:1;display:flex;gap:4px;height:38px}
+#cells i{flex:1;position:relative;overflow:hidden;border:1px solid #3e96d0;border-radius:2px;background:rgba(47,127,192,.16)}
+#cells b{flex:none;width:70px;display:grid;place-items:center;border:1px solid var(--hot);border-radius:2px;font-size:1.65em;letter-spacing:.03em;color:var(--bold);background:color-mix(in srgb,var(--shell) 60%,transparent);box-shadow:inset 0 0 14px var(--haze);transition:color .4s}
+#cells i::after{content:"";position:absolute;top:0;bottom:0;right:0;width:var(--full,0%);background:linear-gradient(180deg,#9bd6ff,#3e96d0 40%,#2a72ae);box-shadow:0 0 12px #3e96d0;transition:width .4s}
+#cells b~i{border-color:#cf3d3c;background:rgba(185,44,43,.16)}
+#cells b~i::after{right:auto;left:0;background:linear-gradient(180deg,#ff9d94,#cf3d3c 40%,#96201f);box-shadow:0 0 12px #cf3d3c}
+#cells.paragon b{color:#7cc6fb;text-shadow:0 0 10px #3e96d0}#cells.renegade b{color:#ff7a72;text-shadow:0 0 10px #cf3d3c}
+/* Ready was pressed, but the name is missing or cannot be used. */
+#name.wrong{border-color:#ff7a72;box-shadow:0 0 12px #cf3d3c}
+#message{margin-top:10px;color:var(--bold);line-height:1.4}
+#message:empty{display:none}
+/* Too narrow for both side by side: the text goes above the tree. */
+@media (min-width:901px) and (max-width:960px),(max-width:719px){#lore.withtree{flex-direction:column;height:auto}#lore.withtree #loretext{width:auto;height:112px;margin:0 0 12px}#lore.withtree #tree{flex:none}}
+@media (max-width:900px){.deck body{grid-template-columns:minmax(0,1fr)}.deck aside{display:none}}
+@media (max-width:900px){.deck body{grid-template-columns:minmax(0,1fr) auto}.deck main,#shop{grid-column:1/-1}#pull{grid-row:2/4;align-self:end;margin-right:0}#own{grid-row:2}#money{grid-row:3}}
+</style></head>
+<body>
+<canvas id="holo_back"></canvas>
+<main>
+<section><h2>INFORMATION</h2><div id="tabs"></div><div id="lore" class="holo"><div id="jobs" hidden></div><div id="loretext"></div><div id="tree" hidden><div id="points"></div><div id="skills"></div></div></div></section>
+<section id="details">
+<div id="identity"><h2 style="margin:0">NAME</h2><input id="name" type="text" maxlength="24" spellcheck="false" autocomplete="off">
+<h2 style="margin:0 0 0 14px">NAME COLOR</h2><input id="color" type="color"><button type="button" id="standard">Standard</button></div>
+<div id="tools"><button type="button" class="text" data-text="about">About</button><button type="button" class="text last" data-text="description">Description</button>
+<button type="button" data-style="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+<button type="button" data-style="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+<button type="button" data-style="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+<button type="button" id="plain" title="Write in the text color of the interface style">Standard</button>
+<button type="button" id="paint" title="Write in your own color">Color</button>
+<input id="ink" type="color" value="#6fb7ff" title="Choose your own color">
+<span id="count" class="push"></span></div>
+<div id="look" class="holo"><div><div id="shown"></div><div id="text" contenteditable="true" spellcheck="false"></div></div></div>
+<div id="message"></div>
+</section>
+</main>
+<section id="shop" hidden><div id="shophead"><h2>COMPETENCY</h2><span><b id="shopmoney"></b> left to spend</span><button type="button" id="shopclose" class="push">Back</button></div>
+<div id="shopbody" class="holo"><div id="goods"></div><div id="shoptext"></div></div></section>
+<aside aria-hidden="true"><canvas id="holo_side" data-shorter="46"></canvas></aside>
+<footer id="pull"><span class="side"><svg class="sign wing"><use href="#wing"/></svg>PARAGON</span>
+<div id="cells"><i></i><i></i><i></i><i></i><i></i><b>0</b><i></i><i></i><i></i><i></i><i></i></div>
+<span class="side">RENEGADE<svg class="sign star"><use href="#star"/></svg></span></footer>
+<div id="own" title="What you have when you join the round"><span>CREDITS</span><b></b></div>
+<button type="button" id="money"><span>COMPETENCY</span><b></b></button>
+<svg width="0" height="0" style="position:absolute"><symbol id="wing" viewBox="290 148 460 722"><path d="M386 158C433 279 519 362 637 403C684 422 749 490 736 521Q712 501 697 507C645 550 648 612 686 678L604 749C572 677 575 585 609 488C606 473 357 336 386 158ZM320 198C341 320 446 428 592 490C560 580 559 680 592 756L465 859L457 814L519 749C391 685 314 594 310 492C352 568 424 625 520 660L519 632C377 577 286 470 301 357C327 447 409 524 524 561V539C379 477 278 338 320 198Z"/></symbol>
+<symbol id="star" viewBox="155 155 684 670"><path d="M497 175L577 399H820L659 530L497 412L335 530L174 399H417ZM497 461L629 562L655 648L497 527L339 648L365 562ZM497 581L677 718L703 804L497 647L291 804L317 718Z"/></symbol></svg>
+<div id="holo_lines"></div>
+<script>
+window.keepsKeyboard=window.showsItself=true;
+__THEME_JS__
+__HOLO_JS__
+function $(id){return document.getElementById(id);}
+var data=null,race=null,combatClass=null,background=null,shownJob=null,build={},attributes={},newPoints={},startCredits='',isShopping=false,nameColor=null,isReady=false;
+
+function setCreator(json){
+  data=JSON.parse(json);
+  race=findRace(data.race);
+  combatClass=data.combat_class;
+  takeWishes(data.wishes);
+  background=data.background;
+  buildTabs();
+  showPage('race');
+  showLevel();
+  showMoney();
+  $('name').value=data.name;
+  nameColor=data.name_color;
+  texts={about:data.about,description:data.description};
+  openText('about',true);
+  setReady(data.is_ready?'1':'0');
+  if(data.message) showMessage(data.message);
+  if(data.background_is_missing) showPage('background');
+  if(data.name_is_wrong){$('name').className='wrong';$('name').focus();}
+  showName();showCount();
+  saved=answer();
+}
+function findRace(name){return data.races.filter(function(entry){return entry.name===name;})[0];}
+var raceTimer=null,jobs={};
+// Another class has another tree. Skills that are not final yet are given back.
+function pickClass(name){
+  if(name===combatClass) return;
+  combatClass=name;
+  build=learnedSkills();
+}
+function pickRace(name){
+  // Every race has its own backgrounds. Coming back to one, the choice is still there.
+  jobs[race.name]=background;
+  race=findRace(name);
+  background=jobs[name]||'';
+  shownJob=null;
+  // Soon, because the window with the body follows, but not for every race that is
+  // only passed on the way. Every answer repeats it.
+  clearTimeout(raceTimer);
+  raceTimer=setTimeout(function(){location.href='byond://?src=__CLIENT_REF__;creator=race;race='+race.name;},180);
+}
+
+// The personal file. Choosing a race, a class or a background opens its page, and the tabs
+// can be read at any time, also while the player is ready.
+var openPage='race',tabs={
+  race:{names:function(){return data.races.map(function(entry){return entry.name;});},chosen:function(){return race.name;},pick:pickRace},
+  class:{names:function(){return Object.keys(data.classes);},chosen:function(){return combatClass;},pick:pickClass},
+  // Locked backgrounds are passed, they can only be read in the list.
+  background:{names:function(){return race.backgrounds.filter(isOpen);},chosen:function(){return background||'Choose one';},pick:function(name){background=name;}}
+};
+function buildTabs(){
+  Object.keys(tabs).forEach(function(page){
+    var tab=tabs[page],box=document.createElement('div'),rolled=0,rolledAt=0;
+    function add(kind,html,title,work){
+      var button=document.createElement('button');
+      button.type='button';button.className=kind;button.innerHTML=html;button.title=title;button.onclick=work;
+      box.appendChild(button);
+      return button;
+    }
+    box.className='tab';box.id='tab_'+page;
+    tab.open=document.createElement('button');tab.open.type='button';
+    tab.open.innerHTML='<small>'+page.toUpperCase()+'</small><span class="name"></span>';
+    tab.open.onclick=function(){shownJob=null;showPage(page);};
+    // The arrows lie on top of the tab, because a button cannot hold other buttons.
+    add('arrow back','&#9664;','Previous',function(){step(page,-1);});
+    box.insertBefore(tab.open,box.firstChild);
+    add('arrow next','&#9654;','Next',function(){step(page,1);});
+    box.addEventListener('wheel',function(event){
+      event.preventDefault();
+      var now=performance.now();
+      // One choice for each notch. Touchpads send many small movements instead.
+      if(now-rolledAt>250||rolled*event.deltaY<0) rolled=0;
+      rolled+=event.deltaMode?event.deltaY*40:event.deltaY;
+      if(Math.abs(rolled)<50||now-rolledAt<70&&rolledAt) return;
+      step(page,rolled>0?1:-1);
+      rolled=0;rolledAt=now;
+    },{passive:false});
+    box.addEventListener('keydown',function(event){
+      if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight') return;
+      event.preventDefault();
+      step(page,event.key==='ArrowRight'?1:-1);
+    });
+    $('tabs').appendChild(box);
+  });
+}
+// After the last name, the first one follows.
+function step(page,direction){
+  if(isReady) return;
+  var tab=tabs[page],names=tab.names(),place=names.indexOf(tab.chosen());
+  if(place<0&&direction<0) place=0;
+  tab.pick(names[(place+direction+names.length)%names.length]);
+  shownJob=null;
+  showPage(page);
+  var name=tab.open.querySelector('.name');
+  name.style.setProperty('--from',direction*26+'px');
+  name.classList.remove('comes');void name.offsetWidth;name.classList.add('comes');
+}
+function showPage(page){
+  openPage=page;
+  Object.keys(tabs).forEach(function(key){
+    tabs[key].open.querySelector('.name').textContent=tabs[key].chosen();
+    tabs[key].open.className='open'+(key===page?' active':'')+(key==='background'&&!background?' missing':'');
+  });
+  $('tree').hidden=page!=='class';
+  $('lore').classList.toggle('withtree',page==='class');
+  if(page==='class') showTree();
+  $('jobs').hidden=page!=='background';
+  if(page==='background'){
+    showJobs();
+    var shown=$('jobs').querySelector('.read')||$('jobs').querySelector('.active');
+    if(shown) shown.scrollIntoView({block:'nearest'});
+  }
+  var text=page==='race'?race.lore:page==='class'?data.classes[combatClass]:data.backgrounds[shownJob||background]||'Choose what your character did before all this. You cannot enter the game without a background.\n\nEach one comes with an outfit of its own, which you wear when the game begins.';
+  $('loretext').textContent='';$('loretext').scrollTop=0;
+  // Backgrounds have no first line like "Homeworld: Earth".
+  $('loretext').className=page==='background'?'story':'';
+  if(page==='background'&&(shownJob||background)&&!isOpen(shownJob||background)){
+    var note=document.createElement('p');note.className='shut';
+    note.textContent='Locked. Needs '+needText(shownJob||background)+'.';$('loretext').appendChild(note);
+  }
+  addText(text);
+  if(background&&data.background_is_missing){data.background_is_missing=0;$('message').textContent='';}
+  if(page==='background'&&data.outfits[shownJob||background]) addText('Outfit: '+data.outfits[shownJob||background]+'.');
+  if(page==='race') addText('Born with: '+Object.keys(race.attributes).map(function(name){return '+'+race.attributes[name]+' '+name;}).join(', ')+'.');
+  if(page==='race'&&data.future_races.length) addText('Not playable yet: '+data.future_races.join(', ')+'.').className='later';
+}
+// A blank line starts a new paragraph. Returns the last one.
+function addText(text){
+  var p;
+  (text||'').split('\n\n').forEach(function(part){
+    p=document.createElement('p');p.textContent=part;textBox().appendChild(p);
+  });
+  return p;
+}
+
+// ---- Competency, the currency, from Competency.dm. The server checks everything again.
+// attributes: {name: rank}, newPoints: {class: skill points bought for the next round},
+// startCredits: one of data.credit_offers or nothing.
+function takeWishes(wishes){
+  build=Object.assign({},wishes.build);
+  attributes=Object.assign({},wishes.attributes);
+  newPoints=Object.assign({},wishes.new_points);
+  startCredits=wishes.start_credits||'';
+}
+function sum(list){return Object.keys(list).reduce(function(all,key){return all+list[key];},0);}
+// What is left to spend.
+function money(){
+  return data.competency-sum(attributes)*data.attribute_price-sum(newPoints)*data.point_price-(data.credit_offers[startCredits]||0)-data.loadout_cost.competency;
+}
+// The other window has changed what the loadout costs.
+function setLoadoutCost(json){
+  if(!data) return;
+  data.loadout_cost=JSON.parse(json);
+  showMoney();
+  if(isShopping) showShop(); else if(openPage==='class') showTree();
+}
+function extraPoints(name){return (data.extra_points[name]||0)+(newPoints[name]||0);}
+function change(list,name,step){
+  list[name]=(list[name]||0)+step;
+  if(!list[name]) delete list[name];
+}
+// One more or one less skill point for a class. Skills that are no longer paid go.
+function buyPoint(name,step){
+  change(newPoints,name,step);
+  if(name!==combatClass) return;
+  skillList().reverse().forEach(function(skill){if(pointsLeft()<0&&!learnedSkills()[skill.name]) delete build[skill.name];});
+}
+function add(box,tag,html){
+  var part=document.createElement(tag);part.innerHTML=html||'';box.appendChild(part);
+  if(tag==='button') part.type='button';
+  return part;
+}
+// The text beside the tree or below the goods explains what is under the mouse.
+function explain(part,title,text,note){
+  part.onmouseenter=part.onfocus=function(){
+    textBox().textContent='';textBox().scrollTop=0;
+    addText(title);addText(text);addText(note).className='later';
+  };
+  part.onmouseleave=part.onblur=function(){
+    textBox().textContent='';if(!isShopping) addText(data.classes[combatClass]);
+  };
+}
+function textBox(){return $(isShopping?'shoptext':'loretext');}
+function showMoney(){
+  $('money').querySelector('b').textContent=$('shopmoney').textContent=money();
+  $('own').querySelector('b').textContent=data.credits+Number(startCredits)-data.loadout_cost.credits;
+  $('money').className=isShopping?'active':'';
+}
+// The menu takes the place of everything on the left.
+function openShop(value){
+  isShopping=value;
+  document.documentElement.classList.toggle('shopping',value);
+  $('shop').hidden=!value;
+  showMoney();
+  if(value){textBox().textContent='';showShop();}
+  else showPage(openPage);
+}
+function showShop(){
+  var left=money(),place=$('goods').scrollTop;
+  $('goods').textContent='';
+  function title(name,note){
+    var head=add($('goods'),'h2');head.textContent=name;
+    add(head,'small').textContent=note;
+  }
+  function goods(id){var box=add($('goods'),'div');box.id=id;box.className='goods';return box;}
+  // A name, and its number between less and more.
+  function counter(box,name,number,hasLess,hasMore,work){
+    var part=add(box,'div');
+    add(part,'span').textContent=name;
+    var row=add(part,'p');
+    [[-1,'&#8722;','One less',hasLess],[0,number],[1,'+','One more',hasMore]].forEach(function(entry){
+      var piece=add(row,entry[0]?'button':'b',entry[1]);
+      if(!entry[0]) return;
+      piece.title=entry[2];piece.disabled=!entry[3];
+      piece.onclick=function(){
+        if(isReady) return;
+        work(entry[0]);
+        redraw(name);
+      };
+    });
+    return part;
+  }
+  title('SKILL POINTS',data.point_price+' each, for one class');
+  var box=goods('classpoints'),most=data.class_points+data.max_extra_points;
+  Object.keys(data.classes).forEach(function(name){
+    var extra=extraPoints(name),part=counter(box,name,(data.class_points+extra)+' / '+most,!!newPoints[name],left>=data.point_price&&extra<data.max_extra_points,function(step){buyPoint(name,step);});
+    if(name===combatClass) part.className='mine';
+    explain(part,'Skill points: '+name,'Every class starts with '+data.class_points+(data.class_points===1?' point':' points')+' for its skill tree. You can unlock up to '+data.max_extra_points+' more for each class.',(newPoints[name]?newPoints[name]+' new. ':'')+'They stay unlocked. You can undo new ones until you join the round.');
+  });
+  title('ATTRIBUTES',data.attribute_price+' each, can be given back. Your race adds to them.');
+  box=goods('attributes');
+  Object.keys(data.attribute_texts).forEach(function(name){
+    var rank=attributes[name]||0,gift=race.attributes[name]||0;
+    explain(counter(box,name,String(rank+gift),rank>0,left>=data.attribute_price&&rank<data.max_attribute,function(step){change(attributes,name,step);}),name,data.attribute_texts[name],(gift?'+'+gift+' as '+(race.name==='Asari'?'an ':'a ')+race.name.toLowerCase()+', always. ':'')+'You can buy up to '+data.max_attribute+'. Giving one back returns '+data.attribute_price+' Competency.');
+  });
+  title('CREDITS','for the next round, one of these');
+  box=goods('credits');
+  Object.keys(data.credit_offers).forEach(function(offer){
+    var price=data.credit_offers[offer],isMine=offer===startCredits,part=add(box,'button');
+    part.textContent='+'+offer+' Credits';
+    add(part,'small',price);
+    part.className=isMine?'active':'';
+    // The other offer is given back when this one is taken.
+    // Credits that the loadout needs cannot be given back.
+    part.disabled=(!isMine&&left+(data.credit_offers[startCredits]||0)<price)||data.credits+(isMine?0:Number(offer))<data.loadout_cost.credits;
+    explain(part,'+'+offer+' Credits','You start the next round with '+offer+' credits more.','Costs '+price+' Competency. You can undo it until you join the round, unless your loadout needs these credits.');
+    part.onclick=function(){
+      if(isReady) return;
+      startCredits=isMine?'':offer;
+      redraw(part.firstChild.textContent);
+    };
+  });
+  $('goods').scrollTop=place;
+}
+// After a click, with the text for what is still under the mouse.
+function redraw(name){
+  showMoney();
+  if(isShopping) showShop(); else showTree();
+  hover(name);
+}
+
+// ---- The skill tree, from SkillTrees.dm. build: {name: 1}, the skills of this class.
+// Every skill of the chosen class: name, text, cost, the skill before it and its place.
+function skillList(){
+  var tree=data.trees[combatClass],root=Object.keys(tree.root)[0],list=[{name:root,text:tree.root[root],cost:1,column:0,row:0}];
+  Object.keys(tree.branches).forEach(function(branch,row){
+    var before=root;
+    Object.keys(tree.branches[branch]).forEach(function(name,i){
+      list.push({name:name,text:tree.branches[branch][name],cost:data.skill_costs[i],needs:before,branch:branch,column:i+1,row:row});
+      before=name;
+    });
+  });
+  return list;
+}
+// What the character has learned for good, by joining a round with it.
+function learnedSkills(){return Object.assign({},data.learned[combatClass]);}
+function pointsLeft(){
+  var spent=0;
+  skillList().forEach(function(skill){if(build[skill.name]) spent+=skill.cost;});
+  return data.class_points+extraPoints(combatClass)-spent;
+}
+function showTree(){
+  var list=skillList(),learned=learnedSkills(),left=pointsLeft(),rows=Object.keys(data.trees[combatClass].branches).length;
+  $('points').innerHTML='<h2>SKILL POINTS</h2><span><b>'+left+'</b> of '+(data.class_points+extraPoints(combatClass))+' left</span>';
+  var more=add($('points'),'button','+1 for '+data.point_price);
+  more.className='push';more.title='Buy one more skill point with Competency';
+  more.disabled=money()<data.point_price||extraPoints(combatClass)>=data.max_extra_points;
+  more.onclick=function(){if(!isReady){buyPoint(combatClass,1);redraw();}};
+  var reset=add($('points'),'button','Reset');
+  reset.disabled=Object.keys(build).length===Object.keys(learned).length;
+  reset.onclick=function(){if(!isReady){build=learnedSkills();redraw();}};
+
+  $('skills').textContent='';
+  var fork='';
+  list.filter(function(skill){return skill.column===1;}).forEach(function(skill){
+    fork+='<path'+(build[skill.name]?' class="lit"':'')+' d="M0 '+rows/2+'H5V'+(skill.row+.5)+'H10"/>';
+  });
+  var lines=add($('skills'),'svg');
+  lines.outerHTML='<svg viewBox="0 0 10 '+rows+'" preserveAspectRatio="none" style="grid-column:2;grid-row:1/'+(rows+1)+'">'+fork+'</svg>';
+  list.forEach(function(skill){
+    var column=skill.column*2+1,isOwned=!!build[skill.name],isNext=!isOwned&&(!skill.needs||build[skill.needs]);
+    var button=add($('skills'),'button');
+    button.textContent=skill.name;
+    add(button,'small',learned[skill.name]?'&#10003;':skill.cost);
+    button.className=isOwned?'active':isNext&&skill.cost<=left?'can':isNext?'':'far';
+    button.style.gridArea=skill.column?(skill.row+1)+'/'+column:'1/1/'+(rows+1)+'/2';
+    if(skill.column===1){
+      var label=add($('skills'),'em');
+      label.textContent=skill.branch;label.style.gridArea=(skill.row+1)+'/'+column;
+    }
+    if(skill.column>1){
+      lines=add($('skills'),'svg');
+      lines.outerHTML='<svg viewBox="0 0 10 2" preserveAspectRatio="none" style="grid-area:'+(skill.row+1)+'/'+(column-1)+'"><path'+(isOwned?' class="lit"':'')+' d="M0 1H10"/></svg>';
+    }
+    var note='Costs '+skill.cost+(skill.cost===1?' point.':' points.');
+    if(learned[skill.name]) note='Learned for good.';
+    else if(isOwned) note='Chosen. Click to take the '+(skill.cost===1?'point':skill.cost+' points')+' back. It is final once you join the round.';
+    else if(!isNext) note+=' Needs '+skill.needs+' first.';
+    else if(skill.cost>left) note+=' You have '+left+' left.';
+    explain(button,skill.branch?skill.name+' ('+skill.branch+')':skill.name,skill.text,note);
+    button.onclick=function(){
+      if(isReady) return;
+      if(learned[skill.name]) return;
+      if(isOwned) forget(skill.name);
+      else if(isNext&&skill.cost<=left) build[skill.name]=1;
+      else return;
+      redraw(skill.name);
+    };
+  });
+  // What builds on a skill goes with it.
+  function forget(name){
+    delete build[name];
+    list.forEach(function(other){if(other.needs===name&&build[other.name]) forget(other.name);});
+  }
+}
+// The page was drawn again under the mouse, so show the text there again.
+function hover(name){
+  var part=[].filter.call(document.querySelectorAll('#skills button,.goods div,#credits button'),function(part){return part.firstChild.textContent===name;})[0];
+  if(part) part.onmouseenter();
+}
+// The server changed the Competency while this window is open.
+function setCompetency(json){
+  if(!data) return;
+  var news=JSON.parse(json);
+  data.competency=news.competency;
+  takeWishes(news);
+  openShop(isShopping);
+}
+// What a background asks for, from BackgroundNeeds() in CharacterTexts.dm. One side is enough.
+function needText(name){
+  var need=data.needs[name];
+  if(need.Paragon===need.Renegade) return need.Paragon+' of either Paragon or Renegade';
+  return ['Paragon','Renegade'].filter(function(side){return need[side];}).map(function(side){return need[side]+' '+side;}).join(' or ');
+}
+// The level goes from -100, all Paragon, to 100, all Renegade.
+function isOpen(name){
+  var need=data.needs[name];
+  return !need||!!need.Paragon&&-data.alignment>=need.Paragon||!!need.Renegade&&data.alignment>=need.Renegade;
+}
+function sign(kind){return '<svg class="sign '+kind+'"><use href="#'+kind+'"/></svg>';}
+function showJobs(){
+  var place=$('jobs').scrollTop;
+  $('jobs').textContent='';
+  race.backgrounds.forEach(function(name){
+    var button=document.createElement('button'),need=data.needs[name],kinds=[];
+    button.type='button';button.textContent=name;
+    if(name===background) kinds.push('active');
+    if(name===shownJob) kinds.push('read');
+    if(need){
+      kinds.push('asks');
+      if(need.Paragon) kinds.push('blue');
+      if(need.Renegade) kinds.push('red');
+      // One number, because it is the same for both sides.
+      var levels=[need.Paragon,need.Renegade].filter(function(level,i,all){return level&&all.indexOf(level)===i;});
+      button.innerHTML=(need.Paragon?sign('wing'):'')+'<span></span><b>'+levels.join(' / ')+'</b>'+(need.Renegade?sign('star'):'');
+      button.querySelector('span').textContent=name;
+      if(!isOpen(name)) kinds.push('shut');
+    }
+    button.className=kinds.join(' ');
+    button.onclick=function(){
+      if(isReady) return;
+      // A locked background can be read, but the character keeps the old one.
+      if(isOpen(name)){background=name;shownJob=null;}
+      else shownJob=name===background?null:name;
+      showPage('background');
+    };
+    $('jobs').appendChild(button);
+  });
+  $('jobs').scrollTop=place;
+}
+// Fills the parts of the bar one after the other, starting beside the middle.
+function showLevel(){
+  var level=data.alignment,cells=$('cells').querySelectorAll('i'),size=100/(cells.length/2);
+  [].forEach.call(cells,function(cell,i){
+    var isLeft=i<cells.length/2,steps=isLeft?cells.length/2-1-i:i-cells.length/2;
+    var amount=(isLeft?-level:level)-steps*size;
+    cell.style.setProperty('--full',Math.max(0,Math.min(1,amount/size))*100+'%');
+  });
+  $('cells').className=level<0?'paragon':level>0?'renegade':'';
+  $('cells').querySelector('b').textContent=Math.abs(level);
+}
+// The server changed the level while this window is open.
+function setAlignment(value){
+  if(!data) return;
+  data.alignment=Number(value);
+  if(shownJob&&isOpen(shownJob)) shownJob=null;
+  showLevel();
+  if(openPage==='background') showPage('background');
+}
+
+// The player changed the interface style while this window is open.
+window.addEventListener('holotheme',showName);
+
+// Dark colors are lightened, so a name stays readable. Same rule as the server.
+function readable(color){
+  var c=[1,3,5].map(function(i){return parseInt(color.substr(i,2),16);});
+  var light=c[0]*.299+c[1]*.587+c[2]*.114;
+  if(light>=110) return color;
+  var amount=(110-light)/(255-light);
+  return '#'+c.map(function(v){return ('0'+Math.round(v+(255-v)*amount).toString(16)).slice(-2);}).join('');
+}
+function showName(){
+  $('shown').textContent=$('name').value.trim()||'Your name';
+  $('shown').style.color=nameColor?readable(nameColor):'';
+  $('color').value=nameColor||getComputedStyle(document.documentElement).getPropertyValue('--bold').trim();
+  $('standard').className=nameColor?'':'active';
+}
+// Never more than one space in a row. The caret stays where it was.
+$('name').oninput=function(){
+  if(/ {2}/.test(this.value)){
+    var place=this.value.slice(0,this.selectionStart).replace(/ {2,}/g,' ').length;
+    this.value=this.value.replace(/ {2,}/g,' ');
+    this.setSelectionRange(place,place);
+  }
+  this.className='';
+  showName();
+};
+$('money').onclick=function(){openShop(!isShopping);};
+$('shopclose').onclick=function(){openShop(false);};
+$('color').oninput=function(){nameColor=this.value;showName();};
+$('standard').onclick=function(){nameColor=null;showName();};
+
+// The description travels as text with [b], [i], [u] and [c=#rrggbb].
+var STANDARD='#010203',MARKS=/\[(\/?)([biu])\]|\[c=(#[0-9a-fA-F]{6})\]|\[\/c\]/g;
+function toHtml(raw){
+  var on={b:false,i:false,u:false},color=null,out='',start=0,found;
+  function add(part){
+    if(!part) return;
+    var box=document.createElement('div');box.textContent=part;
+    var html=box.innerHTML.replace(/\n/g,'<br>');
+    if(on.u) html='<u>'+html+'</u>';
+    if(color) html='<font color="'+color+'">'+html+'</font>';
+    if(on.i) html='<i>'+html+'</i>';
+    if(on.b) html='<b>'+html+'</b>';
+    out+=html;
+  }
+  MARKS.lastIndex=0;
+  while((found=MARKS.exec(raw))){
+    add(raw.slice(start,found.index));
+    if(found[2]) on[found[2]]=!found[1];
+    else color=found[3]||null;
+    start=MARKS.lastIndex;
+  }
+  add(raw.slice(start));
+  return out;
+}
+var TAGS={B:'b',STRONG:'b',I:'i',EM:'i',U:'u'};
+function toRaw(root){
+  var out='',now={b:false,i:false,u:false,c:null};
+  function add(text,style){
+    ['b','i','u'].forEach(function(key){
+      if(now[key]!==style[key]) out+=(style[key]?'[':'[/')+key+']';
+    });
+    if(now.c!==style.c) out+=style.c?'[c='+style.c+']':'[/c]';
+    now=style;out+=text;
+  }
+  function walk(node,style){
+    node.childNodes.forEach(function(child){
+      if(child.nodeType===3){
+        if(child.nodeValue) add(child.nodeValue.replace(/\u00a0/g,' '),style);
+        return;
+      }
+      if(child.nodeName==='BR'){out+='\n';return;}
+      var inner=Object.assign({},style);
+      if(TAGS[child.nodeName]) inner[TAGS[child.nodeName]]=true;
+      // The browser sometimes notes a format as a style instead of a tag.
+      var css=child.style;
+      if(css.fontWeight) inner.b=css.fontWeight==='bold'||parseInt(css.fontWeight)>=600;
+      if(css.fontStyle) inner.i=css.fontStyle==='italic';
+      if(css.textDecorationLine) inner.u=css.textDecorationLine.indexOf('underline')>=0;
+      if(child.nodeName==='FONT'&&child.color) inner.c=child.color===STANDARD?null:child.color;
+      if((child.nodeName==='DIV'||child.nodeName==='P')&&out&&out.slice(-1)!=='\n') out+='\n';
+      walk(child,inner);
+    });
+  }
+  walk(root,now);
+  add('',{b:false,i:false,u:false,c:null});
+  return out;
+}
+// The two texts share one editor: About first, then what others see.
+var texts={about:'',description:''},shownText='about',hints={about:'Share whatever you like about your character.',description:'Write about your character\'s appearance.'};
+function textOf(name){return name===shownText?toRaw($('text')).trim():texts[name];}
+function openText(name,isNew){
+  if(!isNew) texts[shownText]=textOf(shownText);
+  shownText=name;
+  $('text').innerHTML=toHtml(texts[name]);
+  $('text').dataset.hint=hints[name];$('text').parentNode.scrollTop=0;
+  place=null;
+  document.querySelectorAll('#tools .text').forEach(function(button){button.classList.toggle('active',button.dataset.text===name);});
+  showCount();
+}
+function showCount(){
+  var raw=textOf(shownText),length=Array.from(raw.replace(MARKS,'')).length;
+  $('count').textContent=length+' / '+data.max_length;
+  $('count').className='push'+(length>data.max_length?' over':'');
+  if(!raw&&$('text').childNodes.length&&!$('text').textContent) $('text').textContent='';
+}
+document.execCommand('styleWithCSS',false,false);
+// The place in the text where the player last was, for use after the color picker.
+var place=null,typing={bold:false,italic:false,underline:false};
+function rememberTyping(){
+  for(var key in typing) typing[key]=document.queryCommandState(key);
+}
+function rememberPlace(){
+  var selection=getSelection();
+  if(selection.rangeCount&&$('text').contains(selection.anchorNode)) place=selection.getRangeAt(0).cloneRange();
+}
+function format(command,value){
+  if(document.activeElement!==$('text')){
+    var target=place,wanted=Object.assign({},typing);
+    $('text').focus();
+    if(target){getSelection().removeAllRanges();getSelection().addRange(target);}
+    // Returning to the text forgets a format that was just switched on or off.
+    if(getSelection().isCollapsed) for(var key in wanted){
+      if(document.queryCommandState(key)!==wanted[key]) document.execCommand(key);
+    }
+  }
+  document.execCommand(command,false,value);
+  showStyles();showCount();
+}
+document.querySelectorAll('#tools button').forEach(function(button){
+  // Keep the selection in the text while the button is clicked.
+  button.onmousedown=function(event){event.preventDefault();};
+  if(button.dataset.style) button.onclick=function(){format(button.dataset.style);};
+  if(button.dataset.text) button.onclick=function(){openText(button.dataset.text);};
+});
+$('plain').onclick=function(){format('foreColor',STANDARD);};
+$('paint').onclick=function(){format('foreColor',readable($('ink').value));};
+$('ink').oninput=showInk;
+$('ink').onchange=function(){showInk();$('paint').onclick();};
+function showInk(){$('paint').style.color=readable($('ink').value);}
+showInk();
+// True if the next letter gets a color the player chose.
+function isPainted(){
+  var color=document.queryCommandValue('foreColor'),theme=getComputedStyle(document.documentElement);
+  var probe=document.createElement('i');document.body.appendChild(probe);
+  var normal=[STANDARD].concat(['--standard','--bold','--italic'].map(function(key){return theme.getPropertyValue(key).trim();}));
+  var custom=normal.every(function(value){probe.style.color=value;return getComputedStyle(probe).color!==color;});
+  probe.remove();
+  return custom;
+}
+function showStyles(){
+  var inside=document.activeElement===$('text');
+  if(inside) rememberTyping();
+  document.querySelectorAll('#tools button[data-style]').forEach(function(button){
+    button.className=inside&&document.queryCommandState(button.dataset.style)?'active':'';
+  });
+  var painted=inside&&isPainted();
+  $('plain').className=inside&&!painted?'active':'';
+  $('paint').style.borderColor=painted?'var(--bold)':'';
+}
+document.addEventListener('selectionchange',rememberPlace);document.addEventListener('selectionchange',showStyles);
+$('text').addEventListener('input',showCount);
+$('text').addEventListener('keydown',function(event){
+  if(event.key==='Enter'){event.preventDefault();document.execCommand('insertLineBreak');return;}
+  var style={b:'bold',i:'italic',u:'underline'}[event.key.toLowerCase()];
+  if(style&&event.ctrlKey&&!event.altKey&&!event.shiftKey){event.preventDefault();if(!event.repeat) format(style);}
+});
+$('text').addEventListener('paste',function(event){
+  event.preventDefault();
+  document.execCommand('insertText',false,event.clipboardData.getData('text/plain'));
+});
+$('text').addEventListener('drop',function(event){event.preventDefault();});
+$('look').onclick=function(event){if(event.target!==$('text')&&!$('text').contains(event.target)) $('text').focus();};
+
+// Every change is saved a moment after the player pauses, so the window may
+// close at any time. The title screen has the button for Ready.
+var MAX_PIECES=120,job=null,saved=null,before=null,isLeaving=false;
+function answer(){
+  var json=JSON.stringify({name:$('name').value,race:race.name,combat_class:combatClass,background:background,build:build,attributes:attributes,new_points:newPoints,start_credits:startCredits,name_color:nameColor,about:textOf('about'),description:textOf('description')});
+  return json.replace(/[\u007f-\uffff]/g,function(c){return '\\u'+('000'+c.charCodeAt(0).toString(16)).slice(-4);});
+}
+function work(){
+  if(!data||job) return;
+  var json=answer();
+  if(isReady||json===saved){
+    if(isLeaving) location.href='byond://?src=__CLIENT_REF__;creator=done';
+    return;
+  }
+  var pieces=json.match(/[^]{1,400}/g);
+  if(pieces.length>MAX_PIECES){
+    saved=json;
+    showMessage('Your texts are too long.');
+    if(isLeaving) work();
+    return;
+  }
+  job={json:json,pieces:pieces,time:Date.now()};
+  sendPiece('1');
+}
+// The server asks for each next piece.
+function sendPiece(number){
+  if(!job) return;
+  job.time=Date.now();
+  location.href='byond://?src=__CLIENT_REF__;creator=piece;number='+number+';total='+job.pieces.length+';data='+encodeURIComponent(job.pieces[number-1]);
+}
+function finishJob(){
+  if(job) saved=job.json;
+  job=null;
+  if(isLeaving) work();
+}
+function draftSaved(){finishJob();}
+setInterval(function(){
+  if(!data) return;
+  // An answer that got lost is sent again.
+  if(job&&Date.now()-job.time>4000) job=null;
+  var now=answer();
+  if(now===before) work();
+  before=now;
+},600);
+function leave(){isLeaving=true;work();}
+document.addEventListener('keydown',function(event){
+  if(event.key!=='Escape'||event.isComposing) return;
+  if(isShopping) openShop(false);
+  else location.href='byond://?src=__CLIENT_REF__;creator=leave';
+});
+// On the way to the X of the window: save without the pause.
+document.documentElement.addEventListener("mouseleave",work);
+window.addEventListener("blur",work);
+// Opened again before it was gone.
+function stay(){isLeaving=false;}
+function showMessage(text){$('message').textContent=text;finishJob();}
+function setReady(value){
+  isReady=value==='1';
+  // The keyboard cannot reach the texts either.
+  $('details').inert=isReady;
+  if(isReady&&document.activeElement) document.activeElement.blur();
+  document.body.className=isReady?'locked':'';
+  showMessage(isReady?'You are ready. To change something, press Cancel Ready on the title screen.':'');
+}
+// Right after opening: the window with the body (BodyWindow.html) goes to the left of
+// this one, both in the middle of the screen, and only now they can be seen. After that,
+// each can be moved freely. The game shines through the hologram a little: 255 is solid.
+function placeWindows(bodyWidth){
+  function pixels(value){return Math.round(value*devicePixelRatio);}
+  var width=pixels(innerWidth),free=pixels(screen.availWidth),gap=8;
+  bodyWidth=Number(bodyWidth);
+  // On a small screen the body covers a part of this window instead of leaving the screen.
+  var left=pixels(screen.availLeft||0)+Math.max(Math.round((free-width-bodyWidth-gap)/2),0);
+  var top=pixels(screen.availTop||0)+Math.max(Math.round((pixels(screen.availHeight)-pixels(innerHeight))/2),0);
+  var right=left+Math.min(bodyWidth+gap,Math.max(free-width,0));
+  location.href='byond://winset?character.pos='+right+','+top+'&character_body.pos='+left+','+top+'&character.alpha=255&character_body.alpha=240';
+}
+startHolo();
+ready('creator');
+</script></body></html>

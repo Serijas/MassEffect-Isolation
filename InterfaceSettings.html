@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" class="deck"><head><meta charset="utf-8"><title>Text Settings</title>
+<style>
+__THEME_CSS__
+__HOLO_CSS__
+body{font-size:var(--menu_size)}
+h1{margin:0 0 16px;font-size:1.2em;font-weight:500}
+h2{margin:0 0 8px;font-size:.9em;font-weight:500}
+.group{padding:16px 20px;margin-bottom:16px}
+.choice{display:block;margin:6px 0}
+.choice span{display:block;padding:8px 12px;border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 26%,transparent),color-mix(in srgb,var(--accent) 8%,transparent));box-shadow:inset 0 0 12px var(--haze)}
+.choice input{position:absolute;opacity:0}
+.choice:hover span,.choice input:focus-visible+span{color:var(--bold);border-color:var(--hot)}
+.choice input:checked+span{color:var(--bold);font-weight:700;border-color:var(--hot);background:linear-gradient(180deg,color-mix(in srgb,var(--hot) 40%,var(--accent)),var(--accent) 45%,color-mix(in srgb,var(--accent) 70%,var(--shell)));box-shadow:inset 0 1px 0 var(--bold),0 0 14px var(--glow)}
+.setting{display:block;margin:0 0 12px}
+.setting:last-of-type{margin:0}
+input[type=number]{display:block;width:100%;margin-top:6px;padding:7px 10px;font:inherit}
+button{font:inherit;padding:9px 16px}
+.note{font-size:.85em;line-height:1.5}
+@media (max-width:700px){.deck body{grid-template-columns:minmax(0,1fr)}.deck aside{display:none}}
+</style></head>
+<body><canvas id="holo_back"></canvas>
+<main><h1>INTERFACE / TEXT</h1>
+<form action="byond://" method="get">
+<input type="hidden" name="src" value="__CLIENT_REF__">
+<input type="hidden" name="interface_settings" value="apply">
+<div class="group holo"><h2>FONT FAMILY</h2>
+<label class="choice"><input type="radio" name="font" value="Orbitron" __ORBITRON_CHECKED__><span>Orbitron</span></label>
+<label class="choice"><input type="radio" name="font" value="Arial" __ARIAL_CHECKED__><span>Arial (previous font)</span></label>
+</div>
+<div class="group holo">
+<label class="setting">Menu Font Size <input name="menu_size" type="number" min="8" max="42" step="1" value="__MENU_SIZE__" required></label>
+<label class="setting">Chat Font Size <input name="chat_size" type="number" min="8" max="42" step="1" value="__CHAT_SIZE__" required></label>
+</div>
+<p class="note">Sizes: 8&ndash;42 pixels. Highlighted options and names in action messages use bold text. Settings are saved to your BYOND key.</p>
+<button type="submit" class="main">Apply</button>
+<button type="button" onclick="window.location.href='byond://?src=__CLIENT_REF__;interface_settings=close'">Close</button>
+</form></main>
+<aside aria-hidden="true"><canvas id="holo_side"></canvas></aside>
+<div id="holo_lines"></div>
+<script>
+__POINTER_JS__
+__HOLO_JS__
+startHolo();
+</script></body></html>

@@ -1,0 +1,21 @@
+@font-face{font-family:Orbitron;src:url('Orbitron-Regular.ttf');font-weight:400}
+@font-face{font-family:Orbitron;src:url('Orbitron-Medium.ttf');font-weight:500}
+@font-face{font-family:Orbitron;src:url('Orbitron-Bold.ttf');font-weight:700}
+:root{--shell:__SHELL__;--panel:__PANEL__;--chat_bg:__CHAT_BG__;--input_bg:__INPUT_BG__;--accent:__ACCENT__;--standard:__STANDARD__;--bold:__BOLD__;--italic:__ITALIC__;--border:__BORDER__;--scrollbar:__SCROLLBAR__;--ooc:__OOC__;--pointer:__POINTER__;--font:__FONT__;--menu_size:__MENU_SIZE__px;--chat_size:__CHAT_SIZE__px}
+*{box-sizing:border-box}
+/* The player's own mouse pointer, made by Pointer.js. */
+html,button,label,input{cursor:var(--pointer_arrow,default)}
+button:not(:disabled),a,.choice,input[type=radio],input[type=color]{cursor:var(--pointer_over,pointer)}
+input[type=text],input[type=number],[contenteditable]{cursor:var(--pointer_text,text)}
+/* The strips that move the dividers between the panels, see Divider.js. */
+.divider{position:fixed;z-index:60;left:0;top:0;bottom:0;width:8px;touch-action:none;cursor:var(--pointer_wide,ew-resize);border-left:2px solid var(--border);transition:border-color .18s,box-shadow .18s}
+.divider.level{bottom:auto;right:0;width:auto;height:7px;border-left:0;border-top:2px solid var(--border);cursor:var(--pointer_tall,ns-resize)}
+.divider:hover,.divider.held{border-color:var(--bold);box-shadow:inset 6px 0 8px -4px var(--accent)}
+.divider.held{cursor:var(--pointer_wide_held,ew-resize)}
+.divider.level.held{cursor:var(--pointer_tall_held,ns-resize)}
+.divider.level:hover,.divider.level.held{box-shadow:inset 0 6px 8px -4px var(--accent)}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:var(--chat_bg)}
+::-webkit-scrollbar-thumb{background:var(--scrollbar);border:2px solid var(--chat_bg);border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:var(--italic)}
+::-webkit-scrollbar-corner{background:var(--chat_bg)}

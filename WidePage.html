@@ -1,0 +1,12 @@
+<head>
+<style>
+/* Added to the pages of the main window, see WidePage() in Pointer.dm. The last 40
+   pixels at the right and at the bottom are hidden behind the edge of the panel, so
+   the page itself ends before them. Inside, cqw and cqh measure the part that shows. */
+html>body{position:absolute!important;left:0;top:0;right:40px;bottom:40px;width:auto!important;height:auto!important;contain:layout;container-type:size}
+</style>
+<script>
+['Width','Height'].forEach(function(way){
+  Object.defineProperty(window,'inner'+way,{get:function(){return document.documentElement['client'+way]-40;}});
+});
+</script>

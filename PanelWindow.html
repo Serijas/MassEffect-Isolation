@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" class="hud" data-light="far"><head><meta charset="utf-8"><title>Panel</title>
+<style>
+__THEME_CSS__
+__HOLO_CSS__
+html,body{height:100%}
+body{margin:0;padding:10px 14px 16px 18px;display:flex;flex-direction:column;overflow:hidden;color:var(--standard);font-family:var(--font),Arial,sans-serif;font-size:var(--menu_size)}
+button{font:inherit}
+#tabs{display:flex;flex-wrap:wrap;gap:5px;padding:0 14px 6px}
+#tabs button{padding:6px 13px}
+#pane{flex:1;min-height:0;padding:14px 10px 14px 16px}
+#body{height:100%;overflow-y:auto;overflow-x:hidden;display:flex;flex-wrap:wrap;align-content:flex-start;gap:12px;padding:3px 8px 8px 6px}
+#body button{padding:7px 13px;background-color:color-mix(in srgb,var(--shell) 74%,transparent)}
+/* Every button floats above a weaker twin, which leans with the other layers. */
+#body button::after,#tabs button::after{content:"";position:absolute;inset:0;pointer-events:none;border:1px solid var(--accent);opacity:.55;transform:translate(calc(-4px - var(--lean_x,0px)),calc(4px - var(--lean_y,0px)))}
+#body button::after,#tabs button::after{transition:transform .2s,opacity .2s,border-color .2s}
+/* Below the mouse a button flares up, then light runs through it, as if it were
+   already working on the command. */
+@keyframes flare{0%{filter:brightness(1)}30%{filter:brightness(1.75)}100%{filter:brightness(1.18)}}
+@keyframes process{from{background-position:-90% 0}to{background-position:190% 0}}
+#tabs button::before,#body button::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--hot) 55%,transparent),transparent) no-repeat;background-size:55% 100%;transition:opacity .2s}
+#tabs button:hover,#body button:hover{animation:flare .45s ease-out both;border-color:var(--hot);box-shadow:inset 0 1px 0 var(--bold),inset 0 0 16px var(--glow),0 0 18px var(--glow);text-shadow:0 0 8px var(--hot)}
+#tabs button:hover::before,#body button:hover::before{opacity:1;animation:process 1.25s ease-in-out .15s infinite both}
+#tabs button:hover::after,#body button:hover::after{border-color:var(--hot);opacity:.9;transform:translate(calc(-7px - var(--lean_x,0px)),calc(6px - var(--lean_y,0px)))}
+#tabs button:active,#body button:active{animation:none;filter:brightness(1.9)}
+.calm button,.calm button::before{animation:none!important}
+.calm button:hover::before{opacity:0!important}
+</style></head>
+<body><canvas id="holo_back"></canvas>
+<div id="tabs"></div><div id="pane" class="holo" data-glass="panel" data-layers="1"><div id="body"></div></div>
+<div id="holo_lines"></div>
+<div class="divider" data-divider="side"></div>
+<script>
+__THEME_JS__
+__DIVIDER_JS__
+__HOLO_JS__
+var panel={},current=null;
+function setPanel(json){panel=JSON.parse(json);draw();}
+function draw(){
+  var tabs=document.getElementById('tabs'),body=document.getElementById('body'),names=Object.keys(panel);
+  tabs.textContent='';body.textContent='';
+  if(names.indexOf(current)<0) current=names[0];
+  // The control ring points at the open tab.
+  holo.dial={count:names.length,active:Math.max(0,names.indexOf(current))};
+  holo.busyUntil=performance.now()+1500;
+  names.forEach(function(name,number){
+    var tab=document.createElement('button');
+    tab.textContent=name;tab.dataset.dial=number;
+    if(name===current) tab.className='active';
+    tab.onclick=function(){current=name;draw();focusMap();};
+    tabs.appendChild(tab);
+  });
+  (panel[current]||[]).forEach(function(verb){
+    var button=document.createElement('button');
+    button.textContent=verb;
+    button.onclick=function(){location.href='byond://?src=__CLIENT_REF__;panel_verb='+encodeURIComponent(verb);};
+    body.appendChild(button);
+  });
+  changeHolo();
+}
+startHolo();
+ready('panel');
+</script></body></html>

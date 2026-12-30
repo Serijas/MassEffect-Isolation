@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Title Screen</title>
+<style>
+__THEME_CSS__
+__HOLO_CSS__
+/* The pictures come from Tools\DrawTitleScreen.ps1. The scene always fills the
+   window and is cut off at the sides if the window is narrow. */
+html,body{height:100%;margin:0;overflow:hidden;background:#020308;user-select:none}
+#scene{position:absolute;left:50%;top:50%;width:max(100cqw,160cqh);height:max(100cqh,62.5cqw);transform:translate(-50%,-50%);background:url('__SPACE__') center/100% 100%}
+#shade{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,transparent 35%,rgba(1,2,6,.62) 100%),linear-gradient(transparent 62%,rgba(2,4,10,.78) 88%)}
+.ship{position:absolute;image-rendering:pixelated;opacity:.85}
+#ship1{width:3.6%;left:71%;top:27%;transform:rotate(14deg)}
+#ship2{width:4.6%;left:68%;top:46%;transform:rotate(9deg)}
+#ship3{width:1.5%;left:57%;top:9%;transform:rotate(14deg);opacity:.6}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#dfeaff;box-shadow:0 0 6px 1px rgba(120,170,255,.7);opacity:.25}
+#front{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#mark{position:relative;width:min(66cqmin,88cqw)}
+#mark img{display:block;width:100%}
+#divider{display:flex;align-items:center;gap:1.6cqmin;width:min(76cqmin,88cqw);margin-top:1.4cqmin}
+#divider i{flex:1;height:1px;background:linear-gradient(90deg,transparent,#3a6fb4)}
+#divider i:last-child{transform:scaleX(-1)}
+#divider img{width:5cqmin;min-width:26px}
+#front p{margin:1.4cqmin 0 0;text-align:center;color:#d5dfec;font:400 clamp(11px,1.9cqmin,20px)/1.65 var(--font),Arial,sans-serif;word-spacing:.18em;text-shadow:0 0 8px #000,0 1px 2px #000}
+/* Room for four lines, whatever the entry from TitleLines.txt needs. */
+#front #line{position:relative;width:min(92cqmin,92cqw);height:13cqmin;text-wrap:balance}
+/* A soft shade behind the line: darkest where it begins, fading out downwards and
+   to the sides. In its own box, or fitLine() would think the line is too long. */
+#front{isolation:isolate}
+#shaded{position:relative}
+#shaded::before{content:"";position:absolute;z-index:-1;inset:-4cqmin -16cqmin -5cqmin;background:linear-gradient(transparent,rgba(1,2,6,.5) 14%,rgba(1,2,6,.86) 28%,rgba(1,2,6,.78) 58%,rgba(1,2,6,.36) 82%,transparent);-webkit-mask:linear-gradient(90deg,transparent,#000 17%,#000 83%,transparent);mask:linear-gradient(90deg,transparent,#000 17%,#000 83%,transparent)}
+.intro #shaded::before{opacity:0}
+/* While the line glitches, three copies each show one strip of it. */
+#line .strip{display:block}
+#line .strip+.strip{position:absolute;left:0;right:0;top:0}
+/* Keeps its place, so the picture never jumps. */
+#front #lobby{min-height:1.65em;margin-top:1.6cqmin;color:var(--bold);text-shadow:0 0 8px #000,0 0 10px var(--glow)}
+/* The vote between Rounds and Persistent Universe, and on which Universe opens. If
+   an admin has locked one, it reads "Locked" and the others are grey. The host and
+   full admins also see a button for their window. The logo makes room for it. */
+.voting #mark{width:min(50cqmin,88cqw,100cqh - 245px)}
+#mode{margin-top:1.4cqmin;font:400 clamp(11px,1.7cqmin,18px)/1.4 var(--font),Arial,sans-serif;color:var(--standard);transition:opacity 2.2s ease-out}
+#mode{display:flex;justify-content:center;gap:1.6cqmin}
+#mode section{width:min(42cqmin,43cqw)}
+#mode section>button{width:100%;padding:.6em .9em;font:inherit;text-align:left;background-color:rgba(3,6,14,.62)}
+#mode b{display:block;color:var(--bold);font-size:1.12em}
+#mode small{display:block;font-size:.82em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#mode section>button span{float:right}
+/* Below each mode: the kinds of rounds, and the Universes. Room for ten. */
+.choices{display:flex;flex-wrap:wrap;gap:.45em .6em;margin-top:.9cqmin;font-size:.86em;max-height:9.5cqmin;overflow-y:auto}
+.choices button{padding:.3em .8em;font:inherit;background-color:rgba(3,6,14,.62)}
+.choices span{margin-left:.7em;color:var(--bold)}
+.choices i{margin-left:.7em;font-style:normal;opacity:.6}
+#mode button:disabled{cursor:var(--pointer_arrow,default)}
+#mode button:disabled:not(.active){filter:grayscale(1);opacity:.45}
+/* Ready, or Join while a round is running. */
+#enter{margin-top:2.2cqmin;min-width:30cqmin;padding:.6em 1.6em;font:700 clamp(12px,2.1cqmin,22px)/1.4 var(--font),Arial,sans-serif;letter-spacing:.08em}
+#host{position:absolute;right:14px;top:14px;padding:.5em 1.1em;font:400 clamp(11px,1.5cqmin,15px)/1.4 var(--font),Arial,sans-serif;background-color:rgba(3,6,14,.62)}
+#mode [hidden],#mode[hidden],#host[hidden],#enter[hidden]{display:none}
+.intro #mode,.intro #host,.intro #enter{opacity:0;pointer-events:none}
+/* Slow and faint on purpose. The player's own switch turns it off. */
+@keyframes twinkle{50%{opacity:.95}}
+@keyframes drift1{from{translate:0 0}to{translate:-330% -230%}}
+@keyframes drift2{from{translate:0 0}to{translate:-190% -120%}}
+@keyframes pass{0%,100%{opacity:0}12%,85%{opacity:.85}}
+#ship1{animation:drift1 110s linear infinite,pass 110s linear infinite}
+#ship2{animation:drift2 150s linear infinite,pass 150s linear infinite;animation-delay:-40s}
+#ship3{animation:drift1 130s linear infinite,pass 130s linear infinite;animation-delay:-75s}
+.star{animation:twinkle 7s ease-in-out infinite}
+.calm .ship,.calm .star{animation:none!important}
+/* The intro: IntroText.txt on black, then ISOLATION alone, MASS EFFECT, the
+   whole logo, and the planet's edge exactly where the title picture has it.
+   At last the black fades away. The classes begin with intro- because this page
+   also carries the styles of CharacterSlots.html. The lengths such as --word come
+   from introLengths in the script. */
+#intro{position:absolute;inset:0;overflow:hidden;background:#000;transition:opacity var(--open) ease-in-out}
+#words{position:absolute;left:0;right:0;top:0;margin:0 auto;color:#f1f4f8;font-family:Orbitron,Arial,sans-serif;font-weight:400;line-height:1.75;word-spacing:.18em;transition:opacity var(--clear) ease-in-out}
+#words div{white-space:pre;-webkit-mask:linear-gradient(90deg,#000 46%,transparent 54%) 100% 0/220% 100% no-repeat;mask:linear-gradient(90deg,#000 46%,transparent 54%) 100% 0/220% 100% no-repeat;animation:write 1s linear both}
+@keyframes write{to{-webkit-mask-position:0 0;mask-position:0 0}}
+@keyframes rise{from{transform:translateY(var(--from))}to{transform:translateY(var(--to))}}
+#dawn{position:absolute;left:50%;top:50%;width:max(100cqw,160cqh);height:max(100cqh,62.5cqw);transform:translate(-50%,-50%)}
+#edge{opacity:.4;fill:none;stroke:#7fbcff;stroke-width:1.6;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 3px #3f8cff) drop-shadow(0 0 9px #1f5fd0)}
+#sun{opacity:0;transform:scale(.45);transform-origin:705px 380px}
+.calm #sun{transform:none}
+#logo,#divider,#front p{transition:opacity 2.2s ease-out}
+.intro:not(.intro-ring) #logo,.intro #divider,.intro #front p{opacity:0}
+.intro-clear #words,.intro-open #words,.intro-open #intro{opacity:0}
+/* Both words lie exactly over the same words in the logo. ISOLATION starts
+   larger, in the middle of the window, and settles when the name appears. */
+#mark .step{position:absolute;left:0;top:0;opacity:0;transition:opacity .8s}
+#mark #word{transform-origin:50% 62.2%;transform:translateY(var(--lift,0)) scale(1.45);filter:blur(12px)}
+#mark #name{filter:blur(12px) brightness(1.8)}
+.intro-word #mark #word{opacity:1;filter:none;transition:opacity var(--word) ease-out,filter var(--word) ease-out,transform var(--name) cubic-bezier(.45,0,.2,1)}
+.intro-name #mark #name{opacity:1;filter:none;transition:opacity var(--name) ease-out,filter var(--name) ease-out}
+.intro-name #mark #word,.intro-open #mark #word,.calm #mark #word{transform:none}
+/* The ring closes around the words from its bottom, along both sides to the top. */
+@property --round{syntax:"<angle>";inherits:false;initial-value:180deg}
+@keyframes ring{from{--round:-80deg}to{--round:180deg}}
+.intro-ring #logo{--half:conic-gradient(from 180deg at 100% 50%,#000 var(--round),transparent calc(var(--round) + 80deg)) left/50.1% 100% no-repeat,conic-gradient(at 0 50%,transparent calc(100deg - var(--round)),#000 calc(180deg - var(--round))) right/50.1% 100% no-repeat;transition:opacity .4s;animation:ring var(--ring) ease-in-out backwards;-webkit-mask:var(--half);mask:var(--half)}
+.calm .intro-ring #logo{transition:opacity var(--ring);animation:none}
+/* The sun only glimmers once the line, drawn by drawEdge(), is almost there. */
+.intro-dawn #sun{opacity:.18;transition:opacity 1.5s ease-in calc(var(--sun_begins) - .8s)}
+.intro-sun #sun{opacity:1;transform:none;transition:opacity var(--sun) ease-in-out,transform var(--sun) ease-in-out}
+/* The words in front of the logo go first, then nobody sees them being removed. */
+.intro-open #mark #word,.intro-open #mark #name{opacity:0;filter:none;transition:opacity 1.5s}
+.intro-open #divider,.intro-open #shaded::before,.intro-open #front p,.intro-open #mode,.intro-open #host,.intro-open #enter{transition:opacity var(--open) ease-in-out}
+.intro-fast #intro{transition-duration:.7s}
+.intro-fast #mode{transition-duration:.5s}
+.intro-fast #logo,.intro-fast #divider,.intro-fast #shaded::before,.intro-fast #front p,.intro-fast #host,.intro-fast #enter{transition-duration:.5s}
+.intro-fast #mark #word,.intro-fast #mark #name{transition-duration:.2s}
+</style></head>
+<body class="intro">
+<div id="scene">
+<img class="ship" id="ship3" src="__SHIP1__" alt=""><img class="ship" id="ship1" src="__SHIP1__" alt=""><img class="ship" id="ship2" src="__SHIP2__" alt="">
+</div>
+<div id="shade"></div>
+<div id="intro"><div id="words"></div>
+<svg id="dawn" viewBox="0 0 960 600" preserveAspectRatio="none"><defs><radialGradient id="flare"><stop offset="0" stop-color="#fff"/><stop offset=".07" stop-color="#fff2e6" stop-opacity=".95"/><stop offset=".22" stop-color="#ff9d6c" stop-opacity=".38"/><stop offset=".55" stop-color="#c0503a" stop-opacity=".10"/><stop offset="1" stop-color="#802818" stop-opacity="0"/></radialGradient></defs>
+<path id="edge" pathLength="1" d="M0 154.9A760 760 0 0 1 848 600"/><g id="sun"><circle cx="705" cy="380" r="105" fill="url(#flare)"/><ellipse cx="705" cy="380" rx="150" ry="1.4" fill="url(#flare)"/></g></svg></div>
+<div id="front">
+<div id="mark"><img id="logo" src="__LOGO__" alt="Mass Effect Isolation" draggable="false"><img class="step" id="name" src="__LOGONAME__" alt="" draggable="false"><img class="step" id="word" src="__LOGOWORD__" alt="" draggable="false"></div>
+<div id="divider"><i></i><img src="__LOGO__" alt="" draggable="false"><i></i></div>
+<div id="shaded"><p id="line"></p></div>
+<p id="lobby"></p>
+<div id="mode" hidden>
+<section><button type="button" data-vote="rounds"><span></span><b>Rounds</b><small>__ROUND_LENGTH__, then the ship departs</small></button><div class="choices" id="types"></div></section>
+<section><button type="button" data-vote="persistent"><span></span><b>__MODE_TITLE__</b><small id="world"></small></button><div class="choices" id="worlds"></div></section>
+</div>
+<button type="button" id="enter" class="main" hidden></button>
+<button type="button" id="host" hidden>Server Mode</button>
+</div>
+<script>
+__THEME_JS__
+// This page only shows a picture, so it never asks for the keyboard.
+window.keepsKeyboard=true;
+function setCalm(isCalm){document.documentElement.classList.toggle('calm',isCalm);}
+var setColors=setTheme;
+setTheme=function(json){setColors(json);setCalm(JSON.parse(json).holo_moves==='0');fitLine();};
+setCalm('__HOLO_MOVES__'==='0');
+// A random entry from TitleLines.txt. It glitches into another one after a while.
+// Times in seconds: how long an entry stays, and how long the glitch takes.
+var lineTimes={stay:30,glitch:.9};
+var titleLines=__LINES__.replace(/^\uFEFF/,'').split(/\r?\n/).map(function(line){return line.trim();})
+  .filter(function(line){return line&&line.slice(0,2)!=='//';});
+var linesLeft=[],lineNow='';
+// Every entry gets its turn before one comes back.
+function nextLine(){
+  if(!linesLeft.length) linesLeft=titleLines.filter(function(line){return line!==lineNow;});
+  return linesLeft.splice(Math.floor(Math.random()*linesLeft.length),1)[0]||lineNow;
+}
+function showLine(text){
+  lineNow=text;
+  document.getElementById('line').textContent=text;
+  fitLine();
+}
+// One picture of the glitch. Strength goes from 0 to 1.
+function drawGlitch(strength){
+  var line=document.getElementById('line'),cuts=[0,15+Math.random()*30,55+Math.random()*30,100];
+  line.textContent='';
+  for(var i=0;i<3;i++){
+    var strip=document.createElement('span'),fringe=(1+3*strength)*(Math.random()<.5?-1:1);
+    strip.className='strip';
+    strip.textContent=lineNow;
+    strip.style.clipPath='inset('+cuts[i]+'% -40px '+(100-cuts[i+1])+'% -40px)';
+    strip.style.transform='translateX('+(Math.random()*2-1)*26*strength+'px)';
+    strip.style.opacity=1-.55*strength*Math.random();
+    strip.style.textShadow=fringe+'px 0 rgba(70,180,255,.75),'+-fringe+'px 0 rgba(255,110,50,.65)';
+    line.appendChild(strip);
+  }
+}
+function changeLine(){
+  var next=nextLine(),line=document.getElementById('line');
+  if(next===lineNow) return;
+  // Without movement, it only fades.
+  if(document.documentElement.classList.contains('calm')){
+    line.style.opacity=0;
+    setTimeout(function(){showLine(next);line.style.opacity='';},2300);
+    return;
+  }
+  var step=0,steps=11,timer=setInterval(function(){
+    step++;
+    if(step===6) showLine(next);
+    if(step>=steps){clearInterval(timer);showLine(lineNow);}
+    else drawGlitch(1-Math.abs(step-5.5)/5.5);
+  },lineTimes.glitch*1000/steps);
+}
+// A very long entry gets smaller instead of running into the ready count.
+function fitLine(){
+  var line=document.getElementById('line');
+  line.style.fontSize='';
+  var size=parseFloat(getComputedStyle(line).fontSize);
+  while(line.scrollHeight>line.clientHeight+1&&size>7) line.style.fontSize=(size-=.5)+'px';
+}
+addEventListener('resize',fitLine);
+document.fonts.ready.then(fitLine);
+showLine(nextLine());
+// Percent from the left and top of the scene, all in open sky.
+[[33,6],[44,13],[52,20],[57,4],[60,33],[63,8],[76,35],[79,10],[82,46],[86,30],[91,52],[21,9],[96,38],[73,3]].forEach(function(place,i){
+  var star=document.createElement('div');
+  star.className='star';
+  star.style.left=place[0]+'%';star.style.top=place[1]+'%';
+  star.style.animationDuration=5+i*13%7+'s';star.style.animationDelay=-i*1.7+'s';
+  document.getElementById('scene').appendChild(star);
+});
+// Only speaks up once somebody is ready.
+function setLobby(json){
+  var state=JSON.parse(json),text='';
+  if(state.phase==='running') text=state.persistent?state.world.name+' is open | Join whenever you like':'The round is running';
+  else if(state.phase==='ending') text='The next round begins in '+Math.floor(state.seconds/60)+':'+('0'+state.seconds%60).slice(-2);
+  else if(state.ready){
+    text=state.ready+' of '+state.waiting+' ready';
+    if(state.seconds>=0) text+=' | Starts in '+Math.floor(state.seconds/60)+':'+('0'+state.seconds%60).slice(-2);
+    if(state.is_ready) text='You are ready | '+text;
+  }
+  lobbyText=text;showLobbyText();
+  var enter=document.getElementById('enter');
+  enter.hidden=state.phase==='ending';
+  enter.textContent=state.is_ready?'Cancel Ready':state.phase==='running'?'Join':'Ready';
+  enter.className=state.is_ready?'':'main';
+  showMode(state);
+}
+// Something the player should know, for example that the spawn area is full.
+// It takes the place of the ready count for a while.
+var lobbyText='',notice='',noticeTimer=null;
+function showNotice(text){
+  notice=text;showLobbyText();
+  clearTimeout(noticeTimer);
+  noticeTimer=setTimeout(function(){notice='';showLobbyText();},8000);
+}
+function showLobbyText(){document.getElementById('lobby').textContent=notice||lobbyText;}
+function showMode(state){
+  var rule=state.locked||state.forced,showsVote=state.phase==='lobby'||!!state.locked;
+  document.getElementById('mode').hidden=!showsVote;
+  document.documentElement.classList.toggle('voting',showsVote);
+  document.querySelectorAll('#mode section>button').forEach(function(button){
+    var mode=button.dataset.vote,votes=state.votes[mode];
+    button.disabled=!!rule;
+    button.classList.toggle('active',(rule||state.my_vote)===mode);
+    button.querySelector('span').textContent=rule?(rule!==mode?'':state.locked?'Locked':'Chosen by an admin'):votes?votes+(votes===1?' vote':' votes'):'';
+  });
+  document.getElementById('world').textContent=state.world?state.world.name+(state.world.day?', '+state.world.day:''):'No end, come and go as you like';
+  document.getElementById('host').hidden=!state.may_set;
+  var isLobby=state.phase==='lobby';
+  showChoices('types','type_vote',isLobby?state.types:[],state.my_type,state.locked_type,rule==='persistent');
+  showChoices('worlds','world_vote',isLobby?state.worlds:[],state.my_world,state.locked_world,rule==='rounds');
+}
+// Small buttons below a mode. Mine is what this player voted for.
+function showChoices(id,link,choices,mine,lock,isClosed){
+  var box=document.getElementById(id),look=JSON.stringify([choices,mine,lock,isClosed]);
+  if(box.dataset.look===look) return;
+  box.dataset.look=look;
+  box.textContent='';
+  choices.forEach(function(choice){
+    var button=document.createElement('button'),note=document.createElement('span');
+    button.type='button';
+    button.textContent=choice.name;
+    if(choice.day) button.appendChild(document.createElement('i')).textContent=choice.day;
+    button.disabled=!!lock||choice.closed||isClosed;
+    if(!isClosed&&(lock||mine)===choice.slot) button.className='active';
+    note.textContent=lock?(lock===choice.slot?'Locked':''):choice.votes||'';
+    if(note.textContent) button.appendChild(note);
+    button.onclick=function(){location.href='byond://?src=__CLIENT_REF__;'+link+'='+encodeURIComponent(choice.slot);};
+    box.appendChild(button);
+  });
+  // The chosen or locked one is in sight, even in a long list.
+  var active=box.querySelector('.active');
+  if(active) box.scrollTop+=active.getBoundingClientRect().top-box.getBoundingClientRect().top;
+}
+document.querySelectorAll('#mode section>button').forEach(function(button){
+  button.onclick=function(){location.href='byond://?src=__CLIENT_REF__;mode_vote='+button.dataset.vote;};
+});
+document.getElementById('enter').onclick=function(){location.href='byond://?src=__CLIENT_REF__;creator=ready';};
+document.getElementById('host').onclick=function(){location.href='byond://?src=__CLIENT_REF__;server_mode=show';};
+// ---- The intro. All times are in seconds. It follows the song: the game tells this
+// page where metheme.ogg is, so every step comes at its moment in the music.
+var introText=__INTRO__;
+// The text: seconds before it begins, seconds per letter, pause between paragraphs.
+// A text too long for the song is written faster, so ISOLATION always comes on time.
+var introTimes={start:2.1,letter:.062,paragraph:8.1};
+// When each step begins, in seconds of the song. Keep them in rising order.
+//   clear  the text disappears         ring  the ring closes around both
+//   word   ISOLATION appears           dawn  the planet's edge begins to glow
+//   name   MASS EFFECT joins it        sun   the sun gets bright
+//   open   the title screen with its menu fades in
+var introSteps={clear:53.2,word:54.7,name:57,ring:58,dawn:60,sun:67,open:71};
+// How long each of them takes.
+var introLengths={clear:1.4,word:1.4,name:1.3,ring:1.9,dawn:10,sun:2,open:4};
+var intro={timers:[]};
+for(var step in introLengths) document.body.style.setProperty('--'+step,introLengths[step]+'s');
+document.body.style.setProperty('--sun_begins',introSteps.sun-introSteps.dawn+'s');
+// Which second of the song is playing.
+function songSecond(){return (performance.now()-intro.began)/1000;}
+
+// Lines on screen, as {text, gap}. The page decides where a paragraph wraps.
+function introLines(words){
+  var lines=[];
+  introText.replace(/^\uFEFF/,'').split(/\r?\n/).filter(function(line){return line.trim().slice(0,2)!=='//';}).join('\n')
+    .trim().split(/\n\s*\n/).forEach(function(paragraph){
+    paragraph.split('\n').forEach(function(line,number){
+      words.textContent='';
+      var spans=line.trim().split(/\s+/).map(function(word){
+        var span=document.createElement('span');
+        span.textContent=word;
+        words.appendChild(span);words.appendChild(document.createTextNode(' '));
+        return span;
+      });
+      var top=null;
+      spans.forEach(function(span,i){
+        if(span.offsetTop!==top){
+          top=span.offsetTop;
+          lines.push({text:span.textContent,gap:i===0&&number===0&&lines.length>0});
+        }
+        else lines[lines.length-1].text+=' '+span.textContent;
+      });
+    });
+  });
+  words.textContent='';
+  return lines;
+}
+// Also runs when the window changes its size, and then goes on where it was.
+function writeIntro(){
+  var words=document.getElementById('words'),high=innerHeight,passed=songSecond();
+  var size=Math.max(12,Math.min(innerWidth*.026,high*.032,30));
+  words.style.animation='none';
+  words.style.fontSize=size+'px';
+  words.style.width=Math.min(innerWidth*.84,size*36)+'px';
+  var lines=introLines(words),time=0;
+  lines.forEach(function(line){
+    line.length=Math.max(.3,line.text.length*introTimes.letter);
+    line.wait=line.gap?introTimes.paragraph:0;
+    time+=line.wait+line.length;
+  });
+  // The last line stays for at least four seconds.
+  var pace=Math.min(1,(introSteps.clear-4-introTimes.start)/time);
+  time=introTimes.start;
+  lines.forEach(function(line){
+    var row=document.createElement('div');
+    if(line.gap) row.style.marginTop='1.75em';
+    time+=line.wait*pace;
+    row.textContent=line.text;
+    row.style.animationDuration=line.length*pace+'s';
+    row.style.animationDelay=time-passed+'s';
+    words.appendChild(row);
+    time+=line.length*pace;
+  });
+  var tall=words.offsetHeight,written=time,end=introSteps.clear+introLengths.clear,from,to;
+  if(tall<high*.72){
+    // It fits: only a slow drift past the middle.
+    from=(high-tall)/2+high*.05;to=(high-tall)/2-high*.05;
+  }
+  else{
+    // Too long: scroll as fast as it is written, so the new line stays in view.
+    from=high*.55;to=from-(tall-high*.2)*end/written;
+  }
+  words.style.setProperty('--from',from+'px');
+  words.style.setProperty('--to',to+'px');
+  words.offsetHeight;
+  words.style.animation=document.documentElement.classList.contains('calm')&&tall<high*.72?'none':'rise '+end+'s linear '+-passed+'s both';
+  if(words.style.animationName==='none') words.style.transform='translateY('+(high-tall)/2+'px)';
+  intro.timers.forEach(clearTimeout);
+  intro.timers=[setTimeout(startEnding,Math.max(0,introSteps.clear-passed)*1000)];
+}
+function startEnding(){
+  removeEventListener('resize',writeIntro);
+  // How far ISOLATION is from the middle of the window.
+  var mark=document.getElementById('mark').getBoundingClientRect(),word=document.getElementById('word');
+  word.style.setProperty('--lift',innerHeight/2-mark.top-mark.height*.622+'px');
+  word.style.transition='none';
+  word.offsetHeight;
+  word.style.transition='';
+  intro.timers=Object.keys(introSteps).map(function(step){
+    return setTimeout(step==='open'?openTitle:function(){document.body.classList.add('intro-'+step);if(step==='dawn') drawEdge();},(introSteps[step]-songSecond())*1000);
+  });
+}
+// The glow runs along the planet's edge from where the window shows it first. It
+// reaches the sun just when the sun gets bright, and then the other end.
+function drawEdge(){
+  var edge=document.getElementById('edge'),box=document.getElementById('dawn').getBoundingClientRect(),long=edge.getTotalLength(),from=0;
+  while(from<.6&&box.left+edge.getPointAtLength(long*from).x/960*box.width<0) from+=.01;
+  edge.animate([
+    {strokeDashoffset:1-from,opacity:.35,easing:'cubic-bezier(.4,.25,.8,.85)'},
+    {strokeDashoffset:.25,opacity:.75,offset:Math.max(0,Math.min(1,(introSteps.sun-introSteps.dawn)/introLengths.dawn))},
+    {strokeDashoffset:0,opacity:1}
+  ],{duration:introLengths.dawn*1000,fill:'forwards'});
+}
+function removeIntro(){
+  document.querySelectorAll('#intro,.step').forEach(function(part){part.remove();});
+  document.body.className='';
+  setInterval(changeLine,lineTimes.stay*1000);
+}
+function openTitle(){
+  document.body.classList.remove('intro');
+  document.body.classList.add('intro-open');
+  if(intro.isSkipped) document.body.classList.add('intro-fast');
+  intro.isOver=true;
+  setTimeout(removeIntro,intro.isSkipped?1000:introLengths.open*1000+200);
+}
+// A click or a key goes straight to the title screen.
+function skipIntro(event){
+  if(intro.isOver||!intro.isReady||creatorIsOpen||event.target.closest&&event.target.closest('#slots')) return;
+  intro.isSkipped=true;
+  removeEventListener('resize',writeIntro);
+  intro.timers.forEach(clearTimeout);
+  openTitle();
+}
+// The game calls this once the song can be heard, with the second it is at.
+function startIntro(second){intro.heard=performance.now()-second*1000;beginIntro();}
+function beginIntro(){
+  if(!intro.isReady||intro.began||intro.isOver||intro.heard===undefined) return;
+  intro.began=intro.heard;
+  writeIntro();
+  addEventListener('resize',writeIntro);
+}
+if(introText.split('\n').some(function(line){return line.trim()&&line.trim().slice(0,2)!=='//';})){
+  // Before the click that closes the creator is handled, so it only does that.
+  window.addEventListener('mousedown',skipIntro,true);
+  window.addEventListener('keydown',skipIntro,true);
+  window.addEventListener('load',function(){
+    document.fonts.load('16px Orbitron').catch(function(){}).then(function(){
+      intro.isReady=true;
+      beginIntro();
+      // Without a song, for example with the sound switched off, it begins by itself.
+      setTimeout(function(){if(!intro.began) startIntro(0);},8000);
+    });
+  });
+}
+else removeIntro();
+ready('title');
+</script></body></html>

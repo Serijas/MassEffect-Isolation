@@ -1,0 +1,30 @@
+// The lines at the bottom of the title screen. One of them is picked at random
+// each time the screen loads. Write one entry per line, add as many as you like.
+// Lines that start with // and blank lines are not shown.
+// Up to about 240 characters fit at the normal size. Longer ones get smaller.
+
+"No, this Relay won't fall into their hands! Kill them all!"
+"Funny how they rebuilt the Citadel two years ago, yet those privileged circlejerks can't get us back home. If we were able to destroy these 'Reapers' at the press of a button, what was the damn war for?"
+"Every Relay we bring online is a potential first-contact crisis. Avoid all contact with unfamiliar species."
+"We don't need your network. Tuchanka will be our home again and in celebration, we will crush the Salarians and burn their pitiful world down. We will force them to build our own network and then, only then, they will pay the price."
+"My daughter was born under Sol, yet it fills me with pride every time she asks about Palaven. I'm working on it. One day, my girl. One day."
+"Reconstruction? Hehe. Tch-kh. More like a blind migration. Still... do you have any idea what people will pay for a Slipstream ticket home?"
+"I don't understand why we have to fight. We were friends, god damn it!"
+"No, you don't understand! The Reapers had plans for us. We should've never had destroyed them."
+"Salvation through destruction."
+"We impose order on the chaos of organic evolution."
+"You exist because we allow it. And you will end because we demand it."
+“You rebuild the paths we laid before you. Even now, you cannot conceive of another way.”
+“You have carried us further than you realize.”
+"The harvest has concluded. The parameters have been recalibrated. You have dismantled the instruments of our design. Yet you continue to fulfill it."
+"There is only one rule in Omega: Don't. Fuck. With Aria."
+"Your 'hero' has committed war crimes against our people and still the Council treats us like vermin. Where are OUR reparations? Where is OUR protection? The Skyllian Verge is ours to claim!"
+"Shut your voice channels off during the Slipstream jumps. You don't want to have the past catch up on us."
+"Every sufficiently advanced civilization eventually discovers mass effect technology. It is really only a matter of time."
+“Intelligence perpetuates friction. Friction demands energy. Your existence is not without consequence.”
+"Do you begin to see what kind of technology we are birthing into existence? The old system is obsolete. We can ensure Humanity's survival across the ENTIRE observable universe. Not even the Reapers were able to leave the Milky Way behind! All I need from you is that you believe me. That you believe in Cerberus!"
+“Survival is a voice carrying its sound onwards through the dark."
+"Hello? Who are you? How did you manage to connect to our intercoms? Where are you?"
+"A small step for man. A giant leap for mankind."
+"Our numbers will darken the sky of every world. You can not escape."
+"That's odd. Nobody ever tried to figure out how to connect two Relays to point at a single target? Could the energy produced take us to the Outer Council Space? It may sound dangerous, but it may as well be our only chance to stop a war over Earth. How much Eezo do we need? I'll get us a crew."

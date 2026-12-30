@@ -1,0 +1,33 @@
+/* Holographic look for the game's windows. Used together with Holo.js, which
+   draws the glowing glass behind every element with the class "holo".
+   All colors come from the player's interface style. */
+:root{--hot:color-mix(in srgb,var(--bold) 55%,var(--accent));--glow:color-mix(in srgb,var(--accent) 75%,transparent);--haze:color-mix(in srgb,var(--accent) 35%,transparent)}
+html{background:var(--shell)}
+#holo_back{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+/* Fine projection lines over everything. They never catch the mouse. */
+#holo_lines{position:fixed;inset:0;z-index:50;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+#holo_lines::after{content:"";position:absolute;left:0;right:0;top:-160px;height:160px;background:linear-gradient(transparent,color-mix(in srgb,var(--accent) 11%,transparent) 80%,color-mix(in srgb,var(--hot) 20%,transparent));animation:holo_sweep 9s linear infinite}
+@keyframes holo_sweep{0%{transform:translateY(0)}70%,100%{transform:translateY(calc(100vh + 170px))}}
+/* <html class="deck">: the page in <main>, the interface block to its right. */
+.deck body{height:100vh;margin:0;display:grid;grid-template-columns:minmax(0,1fr) 236px;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;color:var(--standard);font-family:var(--font),Arial,sans-serif}
+.deck main{min-width:0;min-height:0;overflow-y:auto;padding:18px 20px}
+.deck aside{grid-column:2;grid-row:1/3;padding:4px 8px 0 0;min-height:0}
+#holo_side{display:block;width:100%;height:100%}
+.holo{background:none;border:0}
+.card{display:flex;align-items:center;gap:8px;padding:9px 16px;margin-bottom:8px}
+h1,h2{color:var(--hot);letter-spacing:.12em;text-shadow:0 0 8px var(--glow),0 0 18px var(--haze)}
+button{position:relative;color:var(--standard);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 34%,transparent),color-mix(in srgb,var(--accent) 10%,transparent) 48%,color-mix(in srgb,var(--accent) 22%,transparent));border:1px solid color-mix(in srgb,var(--accent) 70%,transparent);border-radius:2px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--hot) 45%,transparent),inset 0 0 12px var(--haze);transition:box-shadow .18s,background .18s,color .18s}
+button:hover:not(:disabled){color:var(--bold);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 62%,transparent),color-mix(in srgb,var(--accent) 28%,transparent));box-shadow:inset 0 1px 0 var(--hot),inset 0 0 14px var(--glow),0 0 12px var(--haze)}
+button.active,button.main,button.active:hover:not(:disabled),button.main:hover:not(:disabled){color:var(--bold);border-color:var(--hot);background:linear-gradient(180deg,color-mix(in srgb,var(--hot) 40%,var(--accent)),var(--accent) 45%,color-mix(in srgb,var(--accent) 70%,var(--shell)));box-shadow:inset 0 1px 0 var(--bold),inset 0 0 14px color-mix(in srgb,var(--hot) 50%,transparent),0 0 14px var(--glow);text-shadow:0 0 6px color-mix(in srgb,var(--bold) 60%,transparent)}
+button:focus-visible{outline:1px solid var(--hot);outline-offset:2px}
+input[type=text],input[type=number]{color:var(--bold);background:color-mix(in srgb,var(--shell) 55%,transparent);border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-bottom-color:var(--hot);border-radius:2px;box-shadow:inset 0 0 14px var(--haze);transition:box-shadow .18s}
+input[type=text]:focus,input[type=number]:focus{outline:none;border-color:var(--hot);box-shadow:inset 0 0 14px var(--haze),0 0 12px var(--haze)}
+input[type=color]{background:color-mix(in srgb,var(--shell) 55%,transparent);border:1px solid color-mix(in srgb,var(--accent) 60%,transparent);border-radius:2px}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+::-webkit-scrollbar-thumb{background:var(--accent);border:0;border-radius:0;box-shadow:inset 0 0 4px var(--hot)}
+/* <html class="hud">: panels that stay beside the game, without the sweep. */
+.hud #holo_lines::after{display:none}
+/* Window movement is switched off in the Interface Style window. */
+.calm #holo_lines::after{animation:none}
+/* End of the hologram look. */

@@ -1,0 +1,80 @@
+"a" = (/turf/wall/ship/ceiling,/area)
+"b" = (/turf/floor/ship/slate,/area)
+"c" = (/turf/floor,/area)
+"d" = (/obj/ship/trim/base,/turf/wall/ship/plain/plates,/area)
+"e" = (/obj/ship/trim/base,/turf/wall/ship/plain/vents,/area)
+"f" = (/obj/ship/trim/base,/turf/wall/ship/pillar/one,/area)
+"g" = (/turf/floor/ship/small,/area)
+"h" = (/obj/spawnpoint,/turf/floor/ship/tiled,/area)
+"i" = (/obj/ship/holo/stand/east,/obj/ship/light/strip/corner/northwest,/turf/floor/ship/small,/area)
+"j" = (/obj/ship/holo/stand/west,/obj/ship/light/strip/corner/southeast,/turf/floor/ship/small,/area)
+"k" = (/obj/ship/holo/stand/west,/obj/ship/light/strip/corner/northeast,/turf/floor/ship/small,/area)
+"l" = (/obj/ship/holo/stand/east,/obj/ship/light/strip/corner/southwest,/turf/floor/ship/small,/area)
+"m" = (/obj/ship/light/strip/west,/turf/floor/ship/small,/area)
+"n" = (/obj/ship/light/strip/east,/obj/ship/seat/mess/west,/turf/floor/ship/small,/area)
+"o" = (/turf/floor/ship/tiled,/area)
+"p" = (/obj/ship/light/strip/west,/obj/ship/furniture/joined/railing,/turf/floor/ship/long,/area)
+"q" = (/obj/ship/light/strip/corner/southwest,/turf/floor/ship/tiled,/area)
+"r" = (/obj/ship/light/strip/corner/southeast,/turf/floor/ship/tiled,/area)
+"s" = (/obj/ship/furniture/joined/railing,/turf/floor/ship/long,/area)
+"t" = (/obj/ship/furniture/joined/railing,/turf/floor/ship/tiled,/area)
+"u" = (/obj/ship/light/wall/upright,/obj/ship/trim/top,/turf/wall/ship/plain/plates,/area)
+"v" = (/obj/ship/light/wall/panel,/obj/ship/trim/base,/turf/wall/ship/plain/plates,/area)
+"w" = (/obj/ship/light/wall/panel,/obj/ship/trim/top,/turf/wall/ship/plain/plates,/area)
+"x" = (/obj/ship/trim/top,/turf/wall/ship/pillar/one,/area)
+"y" = (/obj/ship/trim/top,/turf/wall/ship/plain/plates,/area)
+"z" = (/obj/ship/light/strip/curve/southeast,/turf/floor/ship/small,/area)
+"A" = (/obj/ship/light/strip/curve/southwest,/turf/floor/ship/small,/area)
+"B" = (/turf/floor,/turf/floor/ship/small,/area)
+"C" = (/turf/wall/ship/plain/plates,/area)
+"D" = (/turf/wall/ship/pillar_left/one,/area)
+"E" = (/turf/wall/ship/pillar_right/one,/area)
+"F" = (/obj/ship/light/dots/east,/obj/ship/light/dots/west,/turf/floor/ship/small,/area)
+"G" = (/obj/ship/light/dots/west,/obj/ship/light/dots/east,/turf/floor/ship/small,/area)
+"H" = (/obj/ship/furniture/side_table,/turf/floor/ship/slate,/area)
+"I" = (/obj/ship/light/strip/east,/obj/ship/furniture/joined/railing,/turf/floor/ship/long,/area)
+"J" = (/obj/ship/holo/console/east,/turf/floor/ship/tiled,/area)
+"K" = (/obj/ship/furniture/joined/counter,/turf/floor/ship/slate,/area)
+
+(1,1,1) = {"
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+ccccccccccccccaaaaaaaaaccccccccccccccccc
+ccccccccccccccauwxuxyuaccccccccccccccccc
+ccccccccccccccadefefevaccccccccccccccccc
+ccccccccccccccaHoohooKaccccccccccccccccc
+ccccccccccccccaoiAgzkoaccccccccccccccccc
+ccccccccccccccaJmgggnoaccccccccccccccccc
+ccccccccccccccaolgggjoaccccccccccccccccc
+ccccccccccccccabsogosHaccccccccccccccccc
+ccccccccccccccabsBBgsbaccccccccccccccccc
+ccccccccccccccabsgggsbaccccccccccccccccc
+ccccccccccccccabIogopbaccccccccccccccccc
+ccccccccccccccabtgggtbaccccccccccccccccc
+ccccccccccccccaHtgggtbaccccccccccccccccc
+ccccccccccccccabqogorbaccccccccccccccccc
+ccccccccccccccabbbFbbHaccccccccccccccccc
+ccccccccccccccaaaaGaaaaccccccccccccccccc
+ccccccccccccccCCCEFDCCCccccccccccccccccc
+ccccccccccccccCCCEGDCCCccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+cccccccccccccccccccccccccccccccccccccccc
+"}

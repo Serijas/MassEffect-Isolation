@@ -1,0 +1,12 @@
+// The text that appears before the title screen. Change it as you like and save.
+// Lines that start with // are not shown. A blank line starts a new paragraph.
+// Long lines wrap by themselves, and the timing adapts to the length.
+// ISOLATION appears by itself afterwards, so end just before the name, for
+// example with "call it..."
+// Without any text below, the game goes straight to the title screen.
+
+In 2186, the activation of the Crucible ended the Reaper War, eradicating all synthetic life and destroying the Mass Relay network. Entire civilizations and their colonies were cut off from one another.
+
+In 2202, the first Hyper Relay offered stranded fleets a one-way passage home, but the old galactic order had long since dissolved.
+
+By 2206, reconstruction of the relay network has slowed down significantly, as the galaxy had yet to reconcile with the conflicts born out of more than two decades of ...
